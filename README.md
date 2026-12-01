@@ -1,58 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Triply — Plan Your Trip, Enjoy The Journey
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform perencanaan perjalanan wisata berbasis **Laravel**, **Tailwind CSS**, dan **OpenStreetMap (Leaflet.js)** untuk membantu traveler menyusun itinerary, mengelola anggaran & pengeluaran aktual, daftar barang bawaan, destinasi favorit, serta merencanakan liburan dengan **AI Travel Assistant**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Katalog & Detail Destinasi**: Pencarian, filter wilayah/kategori, peta interaktif OpenStreetMap (Leaflet), dan daftar destinasi favorit.
+- **Perencanaan Perjalanan (Trips & Itinerary)**: CRUD rencana liburan, jadwal kegiatan harian, status kegiatan, dan peta rute perjalanan.
+- **Public Shareable Itinerary**: Berbagi jadwal perjalanan secara publik (read-only) melalui link unik tanpa membocorkan data pribadi/sensitif pemilik.
+- **Expense Tracker**: Pencatatan pengeluaran aktual per kategori dengan perbandingan anggaran otomatis.
+- **Packing Checklist**: Daftar perlengkapan bawaan per kategori dengan progress bar kesiapan.
+- **Export Itinerary PDF**: Unduh jadwal lengkap perjalanan dalam format PDF profesional.
+- **AI Travel Assistant**: Generator itinerary otomatis berdasarkan destinasi, durasi, jumlah wisatawan, anggaran, dan gaya liburan, dilengkapi salin teks dan simpan 1-klik ke akun.
+- **Profil & Panel Admin**: Pengaturan akun, unggah foto profil, dan manajemen destinasi (termasuk koordinat peta) serta pengguna oleh Admin.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Panduan Instalasi & Deployment
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Persiapan Environment & Dependensi
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/marcelo03-hub/triply.git
+cd triply
 
-php artisan boost:install
+composer install --no-dev --optimize-autoloader
+npm install
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Konfigurasi `.env` & App Key
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Sesuaikan konfigurasi database, mail, dan `APP_URL` di file `.env`.
 
-## Code of Conduct
+### 3. Migrasi Database & Seeding
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate --force
+# Opsional untuk data awal:
+php artisan db:seed
+```
 
-## Security Vulnerabilities
+### 4. Storage Link (WAJIB untuk Foto Profil & Gambar Destinasi)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Pastikan symbolic link antara `public/storage` dan `storage/app/public` sudah terbuat agar foto profil pengguna dan gambar destinasi yang diunggah dapat diakses publik:
 
-## License
+```bash
+php artisan storage:link
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> **Catatan Deployment:** Jika memindahkan project ke server baru atau container produksi, selalu jalankan `php artisan storage:link` dan pastikan direktori `storage/` serta `bootstrap/cache/` memiliki izin tulis (*writable*).
+
+### 5. Optimasi Produksi & Pengujian
+
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# Menjalankan automated tests
+php artisan test
+```

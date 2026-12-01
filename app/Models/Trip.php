@@ -94,6 +94,18 @@ class Trip extends Model
     }
 
     /**
+     * Get the public share URL if sharing is enabled.
+     */
+    public function getShareUrlAttribute(): ?string
+    {
+        if (! $this->is_shared || empty($this->share_token)) {
+            return null;
+        }
+
+        return route('trips.shared', $this->share_token);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -102,6 +114,7 @@ class Trip extends Model
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'anggaran' => 'decimal:2',
+            'is_shared' => 'boolean',
         ];
     }
 }

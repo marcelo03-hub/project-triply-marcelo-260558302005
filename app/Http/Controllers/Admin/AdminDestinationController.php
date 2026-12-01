@@ -68,6 +68,8 @@ class AdminDestinationController extends Controller
             'highlight' => ['nullable', 'string', 'max:1000'],
             'tips' => ['nullable', 'string', 'max:1000'],
             'is_popular' => ['nullable', 'boolean'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
         if ($request->hasFile('foto')) {
@@ -116,6 +118,8 @@ class AdminDestinationController extends Controller
             'highlight' => ['nullable', 'string', 'max:1000'],
             'tips' => ['nullable', 'string', 'max:1000'],
             'is_popular' => ['nullable', 'boolean'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
         if ($request->hasFile('foto')) {

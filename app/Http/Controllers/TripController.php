@@ -291,4 +291,69 @@ class TripController extends Controller
 
         return $pdf->download($filename);
     }
+
+    /**
+     * Toggle public sharing status for a trip.
+     */
+    public function toggleShare(Trip $trip): RedirectResponse
+    {
+        Gate::authorize('update', $trip);
+
+        if ($trip->is_shared) {
+            $trip->is_shared = false;
+            $trip->save();
+
+            return redirect()->route('trips.show', $trip)
+                ->with('success', 'Link berbagi publik berhasil dinonaktifkan.');
+        }
+
+        if (empty($trip->share_token)) {
+            $trip->share_token = Str::random(32);
+        }
+
+        $trip->is_shared = true;
+        $trip->save();
+
+        return redirect()->route('trips.show', $trip)
+            ->with('success', 'Link berbagi itinerary publik berhasil diaktifkan!');
+    }
+
+    /**
+     * Regenerate the public share token for a trip.
+     */
+    public function regenerateShareToken(Trip $trip): RedirectResponse
+    {
+        Gate::authorize('update', $trip);
+
+        $trip->share_token = Str::random(32);
+        $trip->is_shared = true;
+        $trip->save();
+
+        return redirect()->route('trips.show', $trip)
+            ->with('success', 'Link berbagi baru berhasil dibuat. Link lama tidak lagi berlaku.');
+    }
+
+    /**
+     * Display a publicly shared read-only itinerary.
+     */
+    public function shared(string $token): View
+    {
+        $trip = Trip::with('itineraries')
+            ->where('share_token', $token)
+            ->where('is_shared', true)
+            ->firstOrFail();
+
+        $start = Carbon::parse($trip->tanggal_mulai);
+        $end = Carbon::parse($trip->tanggal_selesai);
+        $durationDays = max(1, $start->diffInDays($end) + 1);
+        $itinerariesByDay = $trip->itineraries->groupBy('hari_ke');
+        $destination = $trip->findDestination();
+
+        return view('trips.shared', compact(
+            'trip',
+            'durationDays',
+            'itinerariesByDay',
+            'destination'
+        ));
+    }
 }

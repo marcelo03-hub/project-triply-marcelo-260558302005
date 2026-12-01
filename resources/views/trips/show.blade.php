@@ -153,6 +153,65 @@
                 <p class="text-slate-700 text-sm leading-relaxed whitespace-pre-line">{{ $trip->catatan }}</p>
             </div>
         @endif
+
+        <!-- Public Shareable Link Controls -->
+        <div class="mt-6 pt-6 border-t border-slate-100">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-extrabold text-slate-900">🔗 Bagikan Itinerary Publik (Read-Only)</span>
+                        @if($trip->is_shared)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Aktif</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Nonaktif</span>
+                        @endif
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Pengunjung dapat melihat jadwal & peta tanpa login. Data pribadi, catatan & keuangan tetap tersembunyi.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <form action="{{ route('trips.share.toggle', $trip) }}" method="POST" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition shadow-2xs {{ $trip->is_shared ? 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200' : 'bg-emerald-700 hover:bg-emerald-800 text-white' }}">
+                            {{ $trip->is_shared ? 'Nonaktifkan Link' : '✨ Aktifkan Link Berbagi' }}
+                        </button>
+                    </form>
+
+                    @if($trip->is_shared && $trip->share_url)
+                        <form action="{{ route('trips.share.regenerate', $trip) }}" method="POST" class="inline"
+                              onsubmit="return confirm('Buat link berbagi baru? Link lama tidak akan dapat diakses lagi.')">
+                            @csrf
+                            <button type="submit"
+                                    class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+                                    title="Buat ulang token link">
+                                🔄 Reset Link
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+
+            @if($trip->is_shared && $trip->share_url)
+                <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl">
+                    <input type="text" id="shareLinkInput" readonly value="{{ $trip->share_url }}"
+                           class="flex-1 bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copyShareLink(this)"
+                                class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            📋 Salin Link
+                        </button>
+                        <a href="{{ $trip->share_url }}" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-2 bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                            👁️ Buka
+                        </a>
+                    </div>
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- Navigation Tabs -->
@@ -1014,5 +1073,28 @@
             switchTab(tabParam);
         }
     });
+
+    // Copy shareable link to clipboard (Desktop & Mobile compatible)
+    async function copyShareLink(btn) {
+        const input = document.getElementById('shareLinkInput');
+        if (!input) return;
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(input.value);
+            } else {
+                input.select();
+                input.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+            }
+            const originalText = btn.innerText;
+            btn.innerText = '✅ Link Tersalin!';
+            setTimeout(() => {
+                btn.innerText = originalText;
+            }, 2000);
+        } catch (err) {
+            console.error('Copy share link failed:', err);
+        }
+    }
 </script>
 @endpush

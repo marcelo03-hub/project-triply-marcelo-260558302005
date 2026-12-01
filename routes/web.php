@@ -22,6 +22,9 @@ Route::get('/', function () {
 Route::get('/destinasi', [DestinationController::class, 'index'])->name('destinasi');
 Route::get('/destinasi/{destination:slug}', [DestinationController::class, 'show'])->name('destinasi.show');
 
+// Public Shareable Itinerary (Read-Only, No Auth Required)
+Route::get('/share/{token}', [TripController::class, 'shared'])->name('trips.shared');
+
 // AI Assistant Feature (Public access with trip suggestions)
 Route::get('/ai', [AiTripController::class, 'index'])->name('ai.index');
 Route::post('/ai/generate', [AiTripController::class, 'generate'])->name('ai.generate');
@@ -43,23 +46,28 @@ Route::middleware('auth')->group(function () {
     Route::get('/trips/{trip}/edit', [TripController::class, 'edit'])->name('trips.edit');
     Route::put('/trips/{trip}', [TripController::class, 'update'])->name('trips.update');
     Route::delete('/trips/{trip}', [TripController::class, 'destroy'])->name('trips.destroy');
+    Route::patch('/trips/{trip}/share/toggle', [TripController::class, 'toggleShare'])->name('trips.share.toggle');
+    Route::post('/trips/{trip}/share/regenerate', [TripController::class, 'regenerateShareToken'])->name('trips.share.regenerate');
 
-    // Itinerary Routes for Trip
-    Route::post('/trips/{trip}/itineraries', [ItineraryController::class, 'store'])->name('trips.itineraries.store');
-    Route::put('/trips/{trip}/itineraries/{itinerary}', [ItineraryController::class, 'update'])->name('trips.itineraries.update');
-    Route::patch('/trips/{trip}/itineraries/{itinerary}/toggle', [ItineraryController::class, 'toggle'])->name('trips.itineraries.toggle');
-    Route::delete('/trips/{trip}/itineraries/{itinerary}', [ItineraryController::class, 'destroy'])->name('trips.itineraries.destroy');
+    // Scoped Nested Trip Resources (Ensure child belongs to parent Trip)
+    Route::scopeBindings()->group(function () {
+        // Itinerary Routes for Trip
+        Route::post('/trips/{trip}/itineraries', [ItineraryController::class, 'store'])->name('trips.itineraries.store');
+        Route::put('/trips/{trip}/itineraries/{itinerary}', [ItineraryController::class, 'update'])->name('trips.itineraries.update');
+        Route::patch('/trips/{trip}/itineraries/{itinerary}/toggle', [ItineraryController::class, 'toggle'])->name('trips.itineraries.toggle');
+        Route::delete('/trips/{trip}/itineraries/{itinerary}', [ItineraryController::class, 'destroy'])->name('trips.itineraries.destroy');
 
-    // Expense Tracker Routes
-    Route::post('/trips/{trip}/expenses', [ExpenseController::class, 'store'])->name('trips.expenses.store');
-    Route::put('/trips/{trip}/expenses/{expense}', [ExpenseController::class, 'update'])->name('trips.expenses.update');
-    Route::delete('/trips/{trip}/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('trips.expenses.destroy');
+        // Expense Tracker Routes
+        Route::post('/trips/{trip}/expenses', [ExpenseController::class, 'store'])->name('trips.expenses.store');
+        Route::put('/trips/{trip}/expenses/{expense}', [ExpenseController::class, 'update'])->name('trips.expenses.update');
+        Route::delete('/trips/{trip}/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('trips.expenses.destroy');
 
-    // Packing Checklist Routes
-    Route::post('/trips/{trip}/packing', [PackingItemController::class, 'store'])->name('trips.packing.store');
-    Route::put('/trips/{trip}/packing/{packingItem}', [PackingItemController::class, 'update'])->name('trips.packing.update');
-    Route::patch('/trips/{trip}/packing/{packingItem}/toggle', [PackingItemController::class, 'toggle'])->name('trips.packing.toggle');
-    Route::delete('/trips/{trip}/packing/{packingItem}', [PackingItemController::class, 'destroy'])->name('trips.packing.destroy');
+        // Packing Checklist Routes
+        Route::post('/trips/{trip}/packing', [PackingItemController::class, 'store'])->name('trips.packing.store');
+        Route::put('/trips/{trip}/packing/{packingItem}', [PackingItemController::class, 'update'])->name('trips.packing.update');
+        Route::patch('/trips/{trip}/packing/{packingItem}/toggle', [PackingItemController::class, 'toggle'])->name('trips.packing.toggle');
+        Route::delete('/trips/{trip}/packing/{packingItem}', [PackingItemController::class, 'destroy'])->name('trips.packing.destroy');
+    });
 
     // Favorite Destinations Routes
     Route::get('/favorit', [FavoriteDestinationController::class, 'index'])->name('favorites.index');

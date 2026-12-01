@@ -171,6 +171,42 @@
             </div>
         </div>
 
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>🗺️</span> Koordinat Peta Lokasi (Opsional)
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Masukkan koordinat geografis agar pin lokasi pada peta Leaflet OpenStreetMap tampil akurat.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <label for="latitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Latitude (-90 s/d 90)
+                    </label>
+                    <input type="number" step="any" id="latitude" name="latitude" value="{{ old('latitude') }}"
+                           placeholder="Contoh: -8.409518"
+                           class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 @error('latitude') border-red-500 @enderror">
+                    @error('latitude')
+                        <p class="text-xs text-red-500 mt-1 font-semibold">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="longitude" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Longitude (-180 s/d 180)
+                    </label>
+                    <input type="number" step="any" id="longitude" name="longitude" value="{{ old('longitude') }}"
+                           placeholder="Contoh: 115.188919"
+                           class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 @error('longitude') border-red-500 @enderror">
+                    @error('longitude')
+                        <p class="text-xs text-red-500 mt-1 font-semibold">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+        </div>
+
         <div class="pt-2">
             <label class="inline-flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" name="is_popular" value="1" {{ old('is_popular') ? 'checked' : '' }}

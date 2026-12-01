@@ -207,6 +207,12 @@
                        class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm transition border border-white/20">
                         <span>✏️ Sesuaikan Manual di Form Trip</span>
                     </a>
+
+                    <button type="button" id="copyFullPlanBtn" onclick="copyFullAiPlan(this)"
+                            class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm transition border border-white/20 cursor-pointer">
+                        <span>📋</span>
+                        <span>Salin Semua Rencana</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -240,13 +246,26 @@
 
         <!-- Smart Travel Tips -->
         <div class="bg-amber-50/80 border border-amber-200/80 p-6 md:p-8 rounded-3xl">
-            <div class="flex items-center gap-2 mb-3">
-                <span class="text-xl">💡</span>
-                <h4 class="font-extrabold text-slate-900 text-base">Tips Pintar dari Asisten AI Triply</h4>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">💡</span>
+                    <h4 class="font-extrabold text-slate-900 text-base">Tips Pintar dari Asisten AI Triply</h4>
+                </div>
+                <button type="button" id="copyTipsBtn" onclick="copyAiTips(this)"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition cursor-pointer">
+                    <span>📋</span>
+                    <span>Salin Tips</span>
+                </button>
             </div>
             <ul id="resTipsList" class="space-y-2 text-sm text-slate-700"></ul>
         </div>
     </div>
+</div>
+
+<!-- Floating Copy Toast Notification -->
+<div id="copyToast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold transition-all">
+    <span>✅</span>
+    <span id="copyToastMsg">Teks berhasil disalin ke clipboard!</span>
 </div>
 @endsection
 
@@ -430,6 +449,94 @@
                 saveBtnText.innerText = 'Menyimpan Rencana...';
             }
         });
+    }
+
+    let copyToastTimer = null;
+
+    function showCopyToast(message) {
+        const toast = document.getElementById('copyToast');
+        const msgEl = document.getElementById('copyToastMsg');
+        if (!toast || !msgEl) return;
+
+        msgEl.innerText = message;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+
+        if (copyToastTimer) {
+            clearTimeout(copyToastTimer);
+        }
+        copyToastTimer = setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+        }, 3000);
+    }
+
+    async function copyTextToClipboard(text, btn, toastMsg) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.setAttribute('readonly', '');
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                textArea.style.top = '0';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                textArea.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+            }
+
+            if (btn) {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span><span>Tersalin!</span>';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                }, 2000);
+            }
+            showCopyToast(toastMsg || 'Teks berhasil disalin ke clipboard!');
+        } catch (err) {
+            console.error('Copy failed:', err);
+            showCopyToast('Gagal menyalin otomatis. Silakan salin manual.');
+        }
+    }
+
+    function copyAiTips(btn) {
+        if (!currentAiData || !currentAiData.tips) return;
+        const text = `💡 Tips Perjalanan AI Triply (${currentAiData.destinasi}):\n` +
+            currentAiData.tips.map((t, i) => `${i + 1}. ${t}`).join('\n');
+        copyTextToClipboard(text, btn, 'Tips perjalanan AI berhasil disalin ke clipboard!');
+    }
+
+    function copyFullAiPlan(btn) {
+        if (!currentAiData) return;
+        const d = currentAiData;
+        let lines = [
+            `✨ RENCANA PERJALANAN TRIPLY AI`,
+            `Destinasi: ${d.destinasi}`,
+            `Durasi: ${d.durasi_hari} Hari (${d.jumlah_orang} Orang)`,
+            `Gaya Liburan: ${d.tipe_liburan}`,
+            `Saran Total Anggaran: ${formatRupiah(d.rekomendasi_total_anggaran)}`,
+            '',
+            `Ringkasan: ${d.ringkasan_ai}`,
+            '',
+            `🗓️ JADWAL HARIAN:`
+        ];
+
+        d.days.forEach(day => {
+            lines.push(`\n--- ${day.judul} ---`);
+            day.activities.forEach(act => {
+                lines.push(`• [${act.waktu}] ${act.kegiatan} (${act.lokasi}) - ${formatRupiah(act.estimasi_biaya)}`);
+            });
+        });
+
+        lines.push(`\n💡 TIPS PERJALANAN:`);
+        d.tips.forEach((tip, i) => lines.push(`${i + 1}. ${tip}`));
+
+        copyTextToClipboard(lines.join('\n'), btn, 'Seluruh itinerary & tips AI berhasil disalin!');
     }
 </script>
 @endpush
