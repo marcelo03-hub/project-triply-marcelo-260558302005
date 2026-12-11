@@ -6,7 +6,7 @@
 <style>
     .hero-bg {
         background: linear-gradient(90deg, rgba(15, 35, 30, .88), rgba(15, 35, 30, .45)),
-        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1280&q=75&fm=webp');
+        url('{{ asset('images/hero-mountains.jpg') }}');
         background-size: cover;
         background-position: center;
     }
@@ -149,7 +149,7 @@
                 <div class="group bg-[#F8FAF9] rounded-3xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="relative overflow-hidden h-52">
-                            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=75&fm=webp"
+                            <img src="{{ asset('images/bali.jpg') }}"
                                  alt="Pemandangan Pulau Bali" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-emerald-800 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 🇮🇩 Bali
@@ -203,7 +203,7 @@
                 <div class="group bg-[#F8FAF9] rounded-3xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="relative overflow-hidden h-52">
-                            <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=75&fm=webp"
+                            <img src="{{ asset('images/tokyo.jpg') }}"
                                  alt="Pemandangan Tokyo Jepang" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-red-700 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 ✈️ Jepang
@@ -230,7 +230,7 @@
                 <div class="group bg-[#F8FAF9] rounded-3xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="relative overflow-hidden h-52">
-                            <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=75&fm=webp"
+                            <img src="{{ asset('images/singapura.jpg') }}"
                                  alt="Pemandangan Marina Bay Singapura" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-blue-700 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 ✈️ Singapura

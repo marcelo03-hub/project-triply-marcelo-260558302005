@@ -39,7 +39,7 @@ class ModelLogicTest extends TestCase
         $this->assertEquals('https://example.com/pic.jpg', $external->image_url);
 
         $fallback = new Destination(['gambar' => null]);
-        $this->assertStringStartsWith('https://', $fallback->image_url);
+        $this->assertStringEndsWith('/images/lombok.jpg', $fallback->image_url);
     }
 
     public function test_trip_cost_and_expense_totals_work_with_and_without_eager_loading(): void

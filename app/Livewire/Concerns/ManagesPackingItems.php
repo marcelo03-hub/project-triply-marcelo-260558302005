@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Models\PackingItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
@@ -26,6 +27,7 @@ trait ManagesPackingItems
     public function addPackingItem(): void
     {
         Gate::authorize('update', $this->trip);
+        Gate::authorize('create', [PackingItem::class, $this->trip]);
 
         $validated = $this->validate([
             'packNamaBarang' => ['required', 'string', 'max:255'],

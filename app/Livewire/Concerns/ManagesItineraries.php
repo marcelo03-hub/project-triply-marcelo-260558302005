@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Models\Itinerary;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 
@@ -49,6 +50,7 @@ trait ManagesItineraries
     public function addItinerary(): void
     {
         Gate::authorize('update', $this->trip);
+        Gate::authorize('create', [Itinerary::class, $this->trip]);
 
         $durationDays = $this->durationDays();
 

@@ -152,7 +152,7 @@ class Destination extends Model
     public function getImageUrlAttribute(): string
     {
         if (empty($this->gambar)) {
-            return 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';
+            return asset('images/lombok.jpg');
         }
 
         if (str_starts_with($this->gambar, 'http://') || str_starts_with($this->gambar, 'https://')) {

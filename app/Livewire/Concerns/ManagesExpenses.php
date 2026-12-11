@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Models\Expense;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -35,6 +36,7 @@ trait ManagesExpenses
     public function addExpense(): void
     {
         Gate::authorize('update', $this->trip);
+        Gate::authorize('create', [Expense::class, $this->trip]);
 
         $this->expKategori = strtolower(trim($this->expKategori));
 

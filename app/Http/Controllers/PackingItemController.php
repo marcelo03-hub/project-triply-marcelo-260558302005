@@ -17,6 +17,7 @@ class PackingItemController extends Controller
     public function store(Request $request, Trip $trip): RedirectResponse
     {
         Gate::authorize('update', $trip);
+        Gate::authorize('create', [PackingItem::class, $trip]);
 
         $validated = $request->validate([
             'nama_barang' => ['required', 'string', 'max:255'],

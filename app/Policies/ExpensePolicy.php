@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Expense;
+use App\Models\Trip;
 use App\Models\User;
 
 class ExpensePolicy
@@ -12,9 +13,9 @@ class ExpensePolicy
         return $expense->trip !== null && $expense->trip->user_id === $user->id;
     }
 
-    public function create(User $user): bool
+    public function create(User $user, ?Trip $trip = null): bool
     {
-        return true;
+        return $trip !== null && $trip->user_id === $user->id;
     }
 
     public function update(User $user, Expense $expense): bool

@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Itinerary;
+use App\Models\Trip;
 use App\Models\User;
 
 class ItineraryPolicy
@@ -26,9 +27,9 @@ class ItineraryPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user, ?Trip $trip = null): bool
     {
-        return true;
+        return $trip !== null && $trip->user_id === $user->id;
     }
 
     /**

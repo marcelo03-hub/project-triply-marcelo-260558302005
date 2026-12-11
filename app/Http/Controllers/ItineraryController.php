@@ -17,6 +17,7 @@ class ItineraryController extends Controller
     public function store(Request $request, Trip $trip): RedirectResponse
     {
         Gate::authorize('update', $trip);
+        Gate::authorize('create', [Itinerary::class, $trip]);
 
         $durationDays = max(1, (int) Carbon::parse($trip->tanggal_mulai)->diffInDays(Carbon::parse($trip->tanggal_selesai)) + 1);
 

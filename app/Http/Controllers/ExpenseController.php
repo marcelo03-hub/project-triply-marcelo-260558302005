@@ -17,6 +17,7 @@ class ExpenseController extends Controller
     public function store(Request $request, Trip $trip): RedirectResponse
     {
         Gate::authorize('update', $trip);
+        Gate::authorize('create', [Expense::class, $trip]);
 
         if ($request->has('kategori')) {
             $request->merge([

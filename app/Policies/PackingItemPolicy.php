@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\PackingItem;
+use App\Models\Trip;
 use App\Models\User;
 
 class PackingItemPolicy
@@ -12,9 +13,9 @@ class PackingItemPolicy
         return $packingItem->trip !== null && $packingItem->trip->user_id === $user->id;
     }
 
-    public function create(User $user): bool
+    public function create(User $user, ?Trip $trip = null): bool
     {
-        return true;
+        return $trip !== null && $trip->user_id === $user->id;
     }
 
     public function update(User $user, PackingItem $packingItem): bool
