@@ -18,21 +18,23 @@
             </p>
         </div>
 
-        <!-- Demo Account Banner for Quick Testing -->
-        <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 mb-6 text-xs text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-            <div>
-                <p class="font-bold flex items-center gap-1.5 text-emerald-800">
-                    <span>💡</span> Akun Demo untuk Pengujian:
-                </p>
-                <p class="text-emerald-700 mt-0.5">
-                    Email: <code class="font-mono bg-emerald-100 px-1 py-0.5 rounded">traveler@triply.id</code> | Pass: <code class="font-mono bg-emerald-100 px-1 py-0.5 rounded">password123</code>
-                </p>
+        @if (app()->environment('local') && config('app.show_demo_credentials'))
+            <!-- Demo Account Banner for Local Development Only -->
+            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 mb-6 text-xs text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div>
+                    <p class="font-bold flex items-center gap-1.5 text-emerald-800">
+                        <span>💡</span> Akun Demo Lokal (Traveler):
+                    </p>
+                    <p class="text-emerald-700 mt-0.5">
+                        Email: <code class="font-mono bg-emerald-100 px-1 py-0.5 rounded">traveler@triply.id</code> | Pass: <code class="font-mono bg-emerald-100 px-1 py-0.5 rounded">password123</code>
+                    </p>
+                </div>
+                <button type="button" id="fillDemoBtn"
+                        class="shrink-0 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg transition text-xs shadow-xs">
+                    Isi Otomatis
+                </button>
             </div>
-            <button type="button" onclick="fillDemoAccount()" 
-                    class="shrink-0 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg transition text-xs shadow-xs">
-                Isi Otomatis
-            </button>
-        </div>
+        @endif
 
         <!-- Login Card -->
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-8 sm:p-10">
@@ -88,7 +90,7 @@
                                placeholder="••••••••"
                                class="w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 @error('password') border-red-500 @enderror"
                                required>
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                        <button type="button" id="togglePasswordBtn" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
                             <span id="eyeIcon">👁️</span>
                         </button>
                     </div>
@@ -135,21 +137,27 @@
 
 @push('scripts')
 <script>
-    function fillDemoAccount() {
-        document.getElementById('email').value = 'traveler@triply.id';
-        document.getElementById('password').value = 'password123';
+    const fillDemoBtn = document.getElementById('fillDemoBtn');
+    if (fillDemoBtn) {
+        fillDemoBtn.addEventListener('click', () => {
+            document.getElementById('email').value = 'traveler@triply.id';
+            document.getElementById('password').value = 'password123';
+        });
     }
 
-    function togglePasswordVisibility() {
-        const passwordInput = document.getElementById('password');
-        const eyeIcon = document.getElementById('eyeIcon');
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            eyeIcon.textContent = '🙈';
-        } else {
-            passwordInput.type = 'password';
-            eyeIcon.textContent = '👁️';
-        }
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    if (togglePasswordBtn) {
+        togglePasswordBtn.addEventListener('click', () => {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.textContent = '👁️';
+            }
+        });
     }
 </script>
 @endpush

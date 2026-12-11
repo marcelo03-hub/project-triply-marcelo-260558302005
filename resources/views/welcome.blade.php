@@ -150,7 +150,7 @@
                     <div>
                         <div class="relative overflow-hidden h-52">
                             <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"
-                                 alt="Pulau Bali" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                 alt="Pemandangan Pulau Bali" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-emerald-800 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 🇮🇩 Bali
                             </span>
@@ -177,7 +177,7 @@
                     <div>
                         <div class="relative overflow-hidden h-52">
                             <img src="{{ asset('images/lombok.jpg') }}"
-                                 alt="Pulau Lombok" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                 alt="Pemandangan Pulau Lombok" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-emerald-800 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 🇮🇩 Lombok
                             </span>
@@ -204,7 +204,7 @@
                     <div>
                         <div class="relative overflow-hidden h-52">
                             <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80"
-                                 alt="Tokyo Jepang" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                 alt="Pemandangan Tokyo Jepang" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-red-700 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 ✈️ Jepang
                             </span>
@@ -231,7 +231,7 @@
                     <div>
                         <div class="relative overflow-hidden h-52">
                             <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=80"
-                                 alt="Singapura" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                 alt="Pemandangan Marina Bay Singapura" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-blue-700 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 ✈️ Singapura
                             </span>

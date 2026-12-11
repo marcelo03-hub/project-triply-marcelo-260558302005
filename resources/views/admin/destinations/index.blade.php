@@ -122,14 +122,15 @@
                             <td class="py-4 px-6 text-right">
                                 <div class="inline-flex items-center gap-1">
                                     <a href="{{ route('admin.destinations.edit', $dest) }}"
+                                       aria-label="Edit {{ $dest->nama }}"
                                        class="p-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition" title="Edit">
                                         ✏️
                                     </a>
                                     <form action="{{ route('admin.destinations.destroy', $dest) }}" method="POST"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus destinasi {{ $dest->nama }}?')" class="inline">
+                                          data-confirm="Apakah Anda yakin ingin menghapus destinasi {{ $dest->nama }}?" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                        <button type="submit" aria-label="Hapus {{ $dest->nama }}" class="p-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition" title="Hapus">
                                             🗑️
                                         </button>
                                     </form>

@@ -178,6 +178,14 @@
             <td class="meta-label">Estimasi Kegiatan:</td>
             <td class="meta-val" style="color: #0284c7;">Rp {{ number_format($totalItineraryCost, 0, ',', '.') }}</td>
         </tr>
+        <tr>
+            <td class="meta-label">Pengeluaran Aktual:</td>
+            <td class="meta-val" style="color: #ea580c;">Rp {{ number_format($totalActualExpense ?? 0, 0, ',', '.') }}</td>
+            <td class="meta-label">Sisa Anggaran:</td>
+            <td class="meta-val" style="color: {{ ($remainingBudget ?? 0) < 0 ? '#dc2626' : '#047857' }};">
+                {{ ($remainingBudget ?? 0) < 0 ? '-Rp ' : 'Rp ' }}{{ number_format(abs($remainingBudget ?? 0), 0, ',', '.') }}
+            </td>
+        </tr>
     </table>
 
     @if($trip->catatan)
@@ -238,6 +246,93 @@
             @endif
         </div>
     @endfor
+
+    @if(isset($outOfRangeItineraries) && $outOfRangeItineraries->isNotEmpty())
+        <div class="section-title" style="color: #b45309; border-left-color: #b45309;">Jadwal Tambahan (Di Luar Rentang Hari Trip)</div>
+        @foreach($outOfRangeItineraries as $dayNum => $dayItems)
+            <div class="day-box">
+                <div class="day-header" style="background: #fef3c7; color: #92400e;">
+                    Hari ke-{{ $dayNum }} ({{ $dayItems->count() }} Kegiatan)
+                </div>
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th class="waktu">Waktu</th>
+                            <th class="kegiatan">Aktivitas / Kegiatan</th>
+                            <th class="lokasi">Lokasi</th>
+                            <th class="biaya">Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($dayItems as $act)
+                            <tr>
+                                <td class="waktu">{{ $act->waktu ?: '-' }}</td>
+                                <td class="kegiatan"><strong>{{ $act->kegiatan }}</strong></td>
+                                <td class="lokasi">{{ $act->lokasi ?: '-' }}</td>
+                                <td class="biaya">
+                                    {{ $act->estimasi_biaya > 0 ? 'Rp '.number_format($act->estimasi_biaya, 0, ',', '.') : 'Gratis' }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endforeach
+    @endif
+
+    <div class="section-title">Ringkasan Pengeluaran Aktual</div>
+    @if(isset($expenses) && $expenses->isNotEmpty())
+        <table class="activity-table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Tanggal</th>
+                    <th style="width: 35%;">Pengeluaran</th>
+                    <th style="width: 20%;">Kategori</th>
+                    <th style="width: 15%;">Catatan</th>
+                    <th style="width: 15%; text-align: right;">Nominal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($expenses as $exp)
+                    <tr>
+                        <td>{{ $exp->tanggal ? \Carbon\Carbon::parse($exp->tanggal)->format('d M Y') : '-' }}</td>
+                        <td><strong>{{ $exp->judul }}</strong></td>
+                        <td style="text-transform: capitalize;">{{ $exp->kategori }}</td>
+                        <td>{{ $exp->catatan ?: '-' }}</td>
+                        <td class="biaya">Rp {{ number_format($exp->nominal, 0, ',', '.') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @else
+        <div style="padding: 8px; font-size: 10px; color: #94a3b8; font-style: italic;">
+            Belum ada pengeluaran aktual yang dicatat.
+        </div>
+    @endif
+
+    @if(isset($totalPacking) && $totalPacking > 0)
+        <div class="section-title">Ringkasan Packing Checklist ({{ $packedCount }}/{{ $totalPacking }} Siap)</div>
+        <table class="activity-table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Status</th>
+                    <th style="width: 45%;">Nama Barang</th>
+                    <th style="width: 25%;">Kategori</th>
+                    <th style="width: 15%; text-align: right;">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($packingItems as $pItem)
+                    <tr>
+                        <td>{{ $pItem->is_packed ? '[SIAP]' : '[BELUM]' }}</td>
+                        <td><strong>{{ $pItem->nama_barang }}</strong></td>
+                        <td>{{ $pItem->kategori }}</td>
+                        <td style="text-align: right;">{{ $pItem->jumlah }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
     <div class="footer">
         Dibuat secara otomatis dengan <strong>Triply</strong> — Platform Perencanaan Liburan & Perjalanan Indonesia.<br>

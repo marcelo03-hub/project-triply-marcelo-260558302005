@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Itinerary;
 use App\Models\Trip;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,13 +18,17 @@ class ItineraryController extends Controller
     {
         Gate::authorize('update', $trip);
 
+        $durationDays = max(1, (int) Carbon::parse($trip->tanggal_mulai)->diffInDays(Carbon::parse($trip->tanggal_selesai)) + 1);
+
         $validated = $request->validate([
-            'hari_ke' => ['required', 'integer', 'min:1'],
+            'hari_ke' => ['required', 'integer', 'min:1', 'max:'.$durationDays],
             'waktu' => ['nullable', 'string', 'max:50'],
             'kegiatan' => ['required', 'string', 'max:255'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'catatan' => ['nullable', 'string', 'max:1000'],
             'estimasi_biaya' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'hari_ke.max' => "Hari kegiatan tidak boleh melebihi durasi trip ({$durationDays} hari).",
         ]);
 
         $validated['estimasi_biaya'] = $validated['estimasi_biaya'] ?? 0;
@@ -43,14 +48,18 @@ class ItineraryController extends Controller
         Gate::authorize('update', $trip);
         Gate::authorize('update', $itinerary);
 
+        $durationDays = max(1, (int) Carbon::parse($trip->tanggal_mulai)->diffInDays(Carbon::parse($trip->tanggal_selesai)) + 1);
+
         $validated = $request->validate([
-            'hari_ke' => ['required', 'integer', 'min:1'],
+            'hari_ke' => ['required', 'integer', 'min:1', 'max:'.$durationDays],
             'waktu' => ['nullable', 'string', 'max:50'],
             'kegiatan' => ['required', 'string', 'max:255'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'catatan' => ['nullable', 'string', 'max:1000'],
             'estimasi_biaya' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'in:pending,completed'],
+        ], [
+            'hari_ke.max' => "Hari kegiatan tidak boleh melebihi durasi trip ({$durationDays} hari).",
         ]);
 
         $validated['estimasi_biaya'] = $validated['estimasi_biaya'] ?? 0;

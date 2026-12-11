@@ -17,13 +17,6 @@
         </p>
     </div>
 
-    @if (session('success'))
-        <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-3">
-            <span class="text-lg">✅</span>
-            <span class="font-medium">{{ session('success') }}</span>
-        </div>
-    @endif
-
     <div class="grid md:grid-cols-3 gap-8">
         <!-- Left: Profile Summary Card -->
         <div class="md:col-span-1">

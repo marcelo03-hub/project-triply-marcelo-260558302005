@@ -23,18 +23,28 @@ Route::get('/destinasi', [DestinationController::class, 'index'])->name('destina
 Route::get('/destinasi/{destination:slug}', [DestinationController::class, 'show'])->name('destinasi.show');
 
 // Public Shareable Itinerary (Read-Only, No Auth Required)
-Route::get('/share/{token}', [TripController::class, 'shared'])->name('trips.shared');
+Route::get('/share/{token}', [TripController::class, 'shared'])
+    ->where('token', '[A-Za-z0-9]+')
+    ->middleware('throttle:60,1')
+    ->name('trips.shared');
 
 // AI Assistant Feature (Public access with trip suggestions)
 Route::get('/ai', [AiTripController::class, 'index'])->name('ai.index');
-Route::post('/ai/generate', [AiTripController::class, 'generate'])->name('ai.generate');
+Route::post('/ai/generate', [AiTripController::class, 'generate'])
+    ->middleware('throttle:30,1')
+    ->name('ai.generate');
+Route::post('/ai/draft', [AiTripController::class, 'saveDraft'])
+    ->middleware('throttle:30,1')
+    ->name('ai.draft');
 
 // User Protected Routes (Requires Login)
 Route::middleware('auth')->group(function () {
     // Feature Pages (Personalized to authenticated user)
     Route::get('/jadwal', [TripController::class, 'jadwal'])->name('jadwal');
     Route::get('/anggaran', [TripController::class, 'anggaran'])->name('anggaran');
-    Route::post('/ai/save-trip', [AiTripController::class, 'saveTrip'])->name('ai.save-trip');
+    Route::post('/ai/save-trip', [AiTripController::class, 'saveTrip'])
+        ->middleware('throttle:20,1')
+        ->name('ai.save-trip');
 
     // Trips CRUD
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
@@ -85,11 +95,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
     // Password Reset Routes
     Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->middleware('throttle:6,1')->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
@@ -104,8 +114,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         return redirect()->route('admin.destinations.index');
     })->name('dashboard');
 
-    // Manajemen Destinasi oleh Admin
-    Route::resource('destinations', AdminDestinationController::class);
+    // Manajemen Destinasi oleh Admin (detail page uses public destinasi.show)
+    Route::resource('destinations', AdminDestinationController::class)->except(['show']);
 
     // Manajemen Pengguna oleh Admin
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');

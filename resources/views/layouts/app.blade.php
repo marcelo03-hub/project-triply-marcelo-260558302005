@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Triply — Plan Your Journey')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
@@ -80,6 +80,7 @@
                 @auth
                     <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
                         <a href="{{ route('favorites.index') }}" 
+                           aria-label="Destinasi Favorit"
                            class="p-2 rounded-xl text-slate-500 hover:text-pink-600 hover:bg-pink-50 transition"
                            title="Destinasi Favorit">
                             <span class="text-base">❤️</span>
@@ -103,7 +104,7 @@
             </div>
 
             <!-- Mobile Hamburger Button -->
-            <button id="mobileMenuBtn" type="button" class="md:hidden p-2 text-slate-600 hover:text-emerald-700 focus:outline-none">
+            <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden p-2 text-slate-600 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -235,9 +236,20 @@
         const mobileMenu = document.getElementById('mobileMenu');
         if (mobileBtn && mobileMenu) {
             mobileBtn.addEventListener('click', () => {
-                mobileMenu.classList.toggle('hidden');
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                mobileBtn.setAttribute('aria-expanded', String(!isHidden));
             });
         }
+
+        // Global delegated confirmation handler for data-confirm forms
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (form && form.dataset && form.dataset.confirm) {
+                if (!confirm(form.dataset.confirm)) {
+                    e.preventDefault();
+                }
+            }
+        });
 
         // Global helper for form submit loading state
         function handleFormSubmit(form) {

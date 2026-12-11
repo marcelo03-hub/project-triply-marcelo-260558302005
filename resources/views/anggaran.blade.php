@@ -26,13 +26,13 @@
     </div>
 
     <!-- Overview Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
             <div class="flex items-center justify-between text-slate-400 mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider">Total Anggaran Terdaftar</span>
+                <span class="text-xs font-bold uppercase tracking-wider">Anggaran Direncanakan</span>
                 <span class="text-2xl">💳</span>
             </div>
-            <p class="text-3xl font-extrabold text-slate-900">
+            <p class="text-2xl md:text-3xl font-extrabold text-slate-900">
                 Rp {{ number_format($totalAnggaran, 0, ',', '.') }}
             </p>
             <p class="text-xs text-slate-500 mt-1">Dari {{ $trips->count() }} rencana perjalanan</p>
@@ -40,13 +40,26 @@
 
         <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
             <div class="flex items-center justify-between text-slate-400 mb-2">
-                <span class="text-xs font-bold uppercase tracking-wider">Rata-Rata per Liburan</span>
+                <span class="text-xs font-bold uppercase tracking-wider">Pengeluaran Aktual</span>
+                <span class="text-2xl">🧾</span>
+            </div>
+            <p class="text-2xl md:text-3xl font-extrabold text-orange-600">
+                Rp {{ number_format($totalActualExpense ?? 0, 0, ',', '.') }}
+            </p>
+            <p class="text-xs text-slate-500 mt-1">Total realisasi tercatat</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider">Sisa Anggaran</span>
                 <span class="text-2xl">📊</span>
             </div>
-            <p class="text-3xl font-extrabold text-emerald-700">
-                Rp {{ number_format($averageAnggaran, 0, ',', '.') }}
+            <p class="text-2xl md:text-3xl font-extrabold {{ ($remainingBudget ?? 0) < 0 ? 'text-red-600' : 'text-emerald-700' }}">
+                {{ ($remainingBudget ?? 0) < 0 ? '-Rp ' : 'Rp ' }}{{ number_format(abs($remainingBudget ?? 0), 0, ',', '.') }}
             </p>
-            <p class="text-xs text-slate-500 mt-1">Estimasi biaya rata-rata tiap trip</p>
+            <p class="text-xs text-slate-500 mt-1">
+                {{ ($remainingBudget ?? 0) < 0 ? 'Melebihi target anggaran' : 'Saldo dana tersedia' }}
+            </p>
         </div>
 
         <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
@@ -54,7 +67,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider">Trip Terbesar</span>
                 <span class="text-2xl">🏆</span>
             </div>
-            <p class="text-3xl font-extrabold text-blue-700">
+            <p class="text-2xl md:text-3xl font-extrabold text-blue-700">
                 @if($maxTrip)
                     Rp {{ number_format($maxTrip->anggaran, 0, ',', '.') }}
                 @else
@@ -154,7 +167,7 @@
                 <!-- Gaya Perjalanan -->
                 <div>
                     <label class="block text-sm font-bold text-slate-800 mb-2">4. Gaya Liburan</label>
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label class="relative flex flex-col p-4 rounded-2xl border border-slate-200 cursor-pointer has-checked:border-emerald-600 has-checked:bg-emerald-50/60 transition">
                             <input type="radio" name="travel_style" value="0.75" class="sr-only" onchange="updateCalc()">
                             <span class="text-xl mb-1">🎒</span>
@@ -243,6 +256,10 @@
         @else
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($trips as $trip)
+                    @php
+                        $tripActual = (float) $trip->expenses->sum('nominal');
+                        $tripRemaining = (float) $trip->anggaran - $tripActual;
+                    @endphp
                     <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition">
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">
@@ -257,9 +274,21 @@
                                 {{ $trip->nama_perjalanan }}
                             </a>
                         </h3>
-                        <p class="text-2xl font-extrabold text-emerald-700 my-3">
+                        <p class="text-2xl font-extrabold text-emerald-700 mt-3 mb-2">
                             Rp {{ number_format($trip->anggaran, 0, ',', '.') }}
                         </p>
+                        <div class="text-xs space-y-1 bg-slate-50 rounded-2xl p-3 mb-3">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Aktual:</span>
+                                <span class="font-bold text-slate-800">Rp {{ number_format($tripActual, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Sisa:</span>
+                                <span class="font-bold {{ $tripRemaining < 0 ? 'text-red-600' : 'text-emerald-700' }}">
+                                    {{ $tripRemaining < 0 ? '-Rp ' : 'Rp ' }}{{ number_format(abs($tripRemaining), 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
                         <div class="text-xs text-slate-500 space-y-1 pt-3 border-t border-slate-100">
                             <div>🗓️ {{ \Carbon\Carbon::parse($trip->tanggal_mulai)->format('d M') }} - {{ \Carbon\Carbon::parse($trip->tanggal_selesai)->format('d M Y') }}</div>
                         </div>

@@ -18,12 +18,12 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
             @auth
                 <a href="{{ route('favorites.index') }}" 
                    class="inline-flex items-center gap-2 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xs transition">
                     <span>❤️</span>
-                    <span>Favorit Saya ({{ Auth::user()->favorites()->count() }})</span>
+                    <span>Favorit Saya ({{ count($favoriteIds ?? []) }})</span>
                 </a>
             @endauth
 
@@ -121,7 +121,8 @@
                         <!-- Destination Image & Badges -->
                         <div class="relative h-56 overflow-hidden">
                             <img src="{{ $dest->image_url }}"
-                                 alt="{{ $dest->nama }}" 
+                                 alt="Foto wisata {{ $dest->nama }}"
+                                 loading="lazy"
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             
                             <!-- Region Badge -->
@@ -136,10 +137,11 @@
 
                             <!-- Favorite Toggle Button -->
                             @auth
-                                @php $isFav = $dest->isFavoritedBy(Auth::user()); @endphp
+                                @php $isFav = in_array($dest->id, $favoriteIds ?? [], true); @endphp
                                 <form action="{{ route('destinations.favorite.toggle', $dest) }}" method="POST" class="absolute top-3 right-3 z-10">
                                     @csrf
-                                    <button type="submit" 
+                                    <button type="submit"
+                                            aria-label="{{ $isFav ? 'Hapus ' . $dest->nama . ' dari favorit' : 'Simpan ' . $dest->nama . ' ke favorit' }}"
                                             class="w-7 h-7 rounded-full bg-white/95 shadow-md flex items-center justify-center hover:scale-110 transition {{ $isFav ? 'text-red-500' : 'text-slate-400 hover:text-red-500' }}"
                                             title="{{ $isFav ? 'Hapus dari favorit' : 'Simpan ke favorit' }}">
                                         <svg class="w-4 h-4 {{ $isFav ? 'fill-current text-red-500' : 'stroke-current fill-none' }}" viewBox="0 0 24 24" stroke-width="2">

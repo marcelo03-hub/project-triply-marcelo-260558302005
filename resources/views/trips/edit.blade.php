@@ -65,8 +65,8 @@
                 <div class="mt-3 flex flex-wrap gap-1.5 items-center">
                     <span class="text-xs font-bold text-slate-400">Rekomendasi:</span>
                     @foreach($destinations->take(8) as $d)
-                        <button type="button" onclick="document.getElementById('destinasiInput').value = '{{ $d->nama }}'"
-                                class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 transition">
+                        <button type="button" data-quick-dest="{{ $d->nama }}"
+                                class="quick-dest-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 transition">
                             {{ $d->nama }}
                         </button>
                     @endforeach
@@ -164,3 +164,13 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('.quick-dest-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.getElementById('destinasiInput').value = btn.dataset.quickDest || '';
+        });
+    });
+</script>
+@endpush

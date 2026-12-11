@@ -74,8 +74,8 @@
                         <div class="flex flex-wrap gap-1.5 items-center">
                             <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">🇮🇩 Domestik:</span>
                             @foreach($domestik->take(7) as $d)
-                                <button type="button" onclick="selectQuickDest('{{ $d->nama }}')"
-                                        class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 transition">
+                                <button type="button" data-quick-dest="{{ $d->nama }}"
+                                        class="quick-dest-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 transition">
                                     {{ $d->nama }}
                                 </button>
                             @endforeach
@@ -86,8 +86,8 @@
                         <div class="flex flex-wrap gap-1.5 items-center">
                             <span class="text-xs font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md">✈️ Luar Negeri:</span>
                             @foreach($internasional->take(7) as $d)
-                                <button type="button" onclick="selectQuickDest('{{ $d->nama }}')"
-                                        class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">
+                                <button type="button" data-quick-dest="{{ $d->nama }}"
+                                        class="quick-dest-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">
                                     {{ $d->nama }}
                                 </button>
                             @endforeach
@@ -97,8 +97,8 @@
                     <div class="flex flex-wrap gap-1.5 items-center">
                         <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">🇮🇩 Domestik:</span>
                         @foreach(['Bali', 'Yogyakarta', 'Bandung', 'Lombok', 'Labuan Bajo', 'Borobudur'] as $d)
-                            <button type="button" onclick="selectQuickDest('{{ $d }}')"
-                                    class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 transition">
+                            <button type="button" data-quick-dest="{{ $d }}"
+                                    class="quick-dest-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 transition">
                                 {{ $d }}
                             </button>
                         @endforeach
@@ -190,12 +190,15 @@
 
 @push('scripts')
 <script>
-    function selectQuickDest(destName) {
-        document.getElementById('destinasiInput').value = destName;
-        const namaInput = document.querySelector('input[name="nama_perjalanan"]');
-        if (!namaInput.value || namaInput.value.startsWith('Liburan')) {
-            namaInput.value = 'Liburan ke ' + destName;
-        }
-    }
+    document.querySelectorAll('.quick-dest-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const destName = btn.dataset.quickDest || '';
+            document.getElementById('destinasiInput').value = destName;
+            const namaInput = document.querySelector('input[name="nama_perjalanan"]');
+            if (namaInput && (!namaInput.value || namaInput.value.startsWith('Liburan'))) {
+                namaInput.value = 'Liburan ke ' + destName;
+            }
+        });
+    });
 </script>
 @endpush

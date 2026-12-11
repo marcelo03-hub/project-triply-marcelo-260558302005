@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Itinerary;
 use App\Models\Trip;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -14,9 +15,16 @@ class TripSeeder extends Seeder
      */
     public function run(): void
     {
+        $owner = User::firstWhere('email', 'traveler@triply.id')
+            ?? User::factory()->create([
+                'name' => 'Budi Petualang',
+                'email' => 'traveler@triply.id',
+            ]);
+
         $bali = Trip::firstOrCreate(
             ['nama_perjalanan' => 'Liburan Eksotis ke Pulau Bali'],
             [
+                'user_id' => $owner->id,
                 'destinasi' => 'Pulau Bali',
                 'tanggal_mulai' => Carbon::now()->addDays(14)->toDateString(),
                 'tanggal_selesai' => Carbon::now()->addDays(19)->toDateString(),
@@ -25,6 +33,10 @@ class TripSeeder extends Seeder
                 'status' => 'planned',
             ]
         );
+
+        if ($bali->user_id === null) {
+            $bali->update(['user_id' => $owner->id]);
+        }
 
         if ($bali->itineraries()->count() === 0) {
             Itinerary::create([
@@ -82,6 +94,7 @@ class TripSeeder extends Seeder
         $tokyo = Trip::firstOrCreate(
             ['nama_perjalanan' => 'Eksplorasi Musim Semi Tokyo & Gunung Fuji'],
             [
+                'user_id' => $owner->id,
                 'destinasi' => 'Tokyo & Kyoto, Jepang',
                 'tanggal_mulai' => Carbon::now()->addDays(40)->toDateString(),
                 'tanggal_selesai' => Carbon::now()->addDays(47)->toDateString(),
@@ -90,6 +103,10 @@ class TripSeeder extends Seeder
                 'status' => 'planned',
             ]
         );
+
+        if ($tokyo->user_id === null) {
+            $tokyo->update(['user_id' => $owner->id]);
+        }
 
         if ($tokyo->itineraries()->count() === 0) {
             Itinerary::create([

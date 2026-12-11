@@ -138,6 +138,42 @@
                     @endif
                 </div>
             @endfor
+
+            @if(isset($outOfRangeItineraries) && $outOfRangeItineraries->isNotEmpty())
+                @foreach($outOfRangeItineraries as $dayNum => $dayItems)
+                    <div class="bg-white p-5 md:p-6 rounded-3xl border border-amber-200/80 shadow-xs">
+                        <div class="flex items-center justify-between pb-3 border-b border-amber-100 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center">
+                                    H{{ $dayNum }}
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Hari ke-{{ $dayNum }}</h3>
+                                    <span class="text-[11px] text-amber-600">Agenda tambahan</span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-slate-500 font-medium">{{ $dayItems->count() }} Kegiatan</span>
+                        </div>
+                        <div class="space-y-2.5">
+                            @foreach($dayItems as $item)
+                                <div class="p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        @if($item->waktu)
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">⏰ {{ $item->waktu }}</span>
+                                        @endif
+                                        <span class="font-bold text-sm text-slate-800">{{ $item->kegiatan }}</span>
+                                    </div>
+                                    @if($item->lokasi)
+                                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                                            <span>📍</span> <span>{{ $item->lokasi }}</span>
+                                        </p>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            @endif
         </div>
     </div>
 
@@ -217,8 +253,15 @@
             popupAnchor: [0, -36]
         });
 
+        const destPopup = document.createElement('div');
+        destPopup.style.padding = '4px';
+        const destStrong = document.createElement('strong');
+        destStrong.style.color = '#047857';
+        destStrong.textContent = destinationName;
+        destPopup.appendChild(destStrong);
+
         L.marker([baseLat, baseLng], { icon: destIcon }).addTo(map)
-            .bindPopup(`<div style="padding:4px;"><strong style="color:#047857;">${destinationName}</strong></div>`);
+            .bindPopup(destPopup);
 
         waypoints.forEach((wp) => {
             bounds.push([wp.lat, wp.lng]);
@@ -226,14 +269,37 @@
 
             const wpIcon = L.divIcon({
                 className: 'wp-pin',
-                html: `<div style="background-color: #2563eb; color: white; border-radius: 9999px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); border: 2px solid white; font-size: 11px; font-weight: 800;">${wp.hari}</div>`,
+                html: `<div style="background-color: #2563eb; color: white; border-radius: 9999px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); border: 2px solid white; font-size: 11px; font-weight: 800;">${Number(wp.hari) || 1}</div>`,
                 iconSize: [28, 28],
                 iconAnchor: [14, 28],
                 popupAnchor: [0, -28]
             });
 
+            const wpPopup = document.createElement('div');
+            wpPopup.style.padding = '4px';
+
+            const wpMeta = document.createElement('span');
+            wpMeta.style.fontSize = '10px';
+            wpMeta.style.fontWeight = '800';
+            wpMeta.style.color = '#2563eb';
+            wpMeta.textContent = `HARI ${wp.hari} • ${wp.waktu}`;
+
+            const wpTitle = document.createElement('div');
+            wpTitle.style.fontWeight = '700';
+            wpTitle.style.fontSize = '12px';
+            wpTitle.textContent = wp.kegiatan;
+
+            const wpLoc = document.createElement('div');
+            wpLoc.style.fontSize = '11px';
+            wpLoc.style.color = '#64748b';
+            wpLoc.textContent = '📍 ' + wp.lokasi;
+
+            wpPopup.appendChild(wpMeta);
+            wpPopup.appendChild(wpTitle);
+            wpPopup.appendChild(wpLoc);
+
             L.marker([wp.lat, wp.lng], { icon: wpIcon }).addTo(map)
-                .bindPopup(`<div style="padding:4px;"><span style="font-size:10px;font-weight:800;color:#2563eb;">HARI ${wp.hari} • ${wp.waktu}</span><div style="font-weight:700;font-size:12px;">${wp.kegiatan}</div><div style="font-size:11px;color:#64748b;">📍 ${wp.lokasi}</div></div>`);
+                .bindPopup(wpPopup);
         });
 
         if (polylineCoords.length > 1) {

@@ -141,10 +141,10 @@
                                         </form>
 
                                         <form action="{{ route('admin.users.destroy', $user) }}" method="POST"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $user->name }}?')" class="inline">
+                                              data-confirm="Apakah Anda yakin ingin menghapus akun {{ $user->name }}?" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition" title="Hapus Akun">
+                                            <button type="submit" aria-label="Hapus akun {{ $user->name }}" class="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition" title="Hapus Akun">
                                                 🗑️
                                             </button>
                                         </form>

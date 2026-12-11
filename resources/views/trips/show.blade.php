@@ -43,7 +43,7 @@
 
             <!-- Delete Form -->
             <form action="{{ route('trips.destroy', $trip) }}" method="POST" 
-                  onsubmit="return confirm('Apakah kamu yakin ingin menghapus rencana liburan ini?')">
+                  data-confirm="Apakah kamu yakin ingin menghapus rencana liburan ini?">
                 @csrf
                 @method('DELETE')
                 <button type="submit" 
@@ -57,10 +57,14 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-3">
-            <span class="text-lg">✅</span>
-            <span class="font-medium">{{ session('success') }}</span>
+    @if ($errors->any())
+        <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
+            <p class="font-bold mb-1">Periksa kembali data yang dimasukkan:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
@@ -183,7 +187,7 @@
 
                     @if($trip->is_shared && $trip->share_url)
                         <form action="{{ route('trips.share.regenerate', $trip) }}" method="POST" class="inline"
-                              onsubmit="return confirm('Buat link berbagi baru? Link lama tidak akan dapat diakses lagi.')">
+                              data-confirm="Buat link berbagi baru? Link lama tidak akan dapat diakses lagi.">
                             @csrf
                             <button type="submit"
                                     class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
@@ -302,11 +306,11 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between pt-1">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
                             <input type="text" name="catatan" placeholder="Catatan kecil / tips tambahan (opsional)..."
-                                   class="w-2/3 border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
+                                   class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500">
                             <button type="submit" 
-                                    class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded-xl text-xs transition shadow-xs">
+                                    class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-xs shrink-0">
                                 + Simpan Jadwal
                             </button>
                         </div>
@@ -353,7 +357,8 @@
                                                 <form action="{{ route('trips.itineraries.toggle', [$trip, $item]) }}" method="POST" class="pt-0.5">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button type="submit" 
+                                                    <button type="submit"
+                                                            aria-label="{{ $item->status === 'completed' ? 'Tandai belum selesai: ' . $item->kegiatan : 'Tandai selesai: ' . $item->kegiatan }}"
                                                             class="w-5 h-5 rounded-md border flex items-center justify-center transition {{ $item->status === 'completed' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-emerald-500 bg-white' }}"
                                                             title="Tandai selesai">
                                                         @if($item->status === 'completed')
@@ -388,18 +393,33 @@
                                                 </div>
                                             </div>
 
-                                            <div class="flex items-center gap-3 shrink-0">
+                                            <div class="flex items-center gap-2 shrink-0">
                                                 @if($item->estimasi_biaya > 0)
                                                     <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
                                                         Rp {{ number_format($item->estimasi_biaya, 0, ',', '.') }}
                                                     </span>
                                                 @endif
 
+                                                <button type="button"
+                                                        class="edit-itinerary-btn text-slate-400 hover:text-emerald-700 text-xs p-1.5 rounded-lg hover:bg-emerald-50 transition"
+                                                        aria-label="Edit kegiatan {{ $item->kegiatan }}"
+                                                        title="Edit kegiatan"
+                                                        data-action="{{ route('trips.itineraries.update', [$trip, $item]) }}"
+                                                        data-hari="{{ $item->hari_ke }}"
+                                                        data-waktu="{{ $item->waktu }}"
+                                                        data-kegiatan="{{ $item->kegiatan }}"
+                                                        data-lokasi="{{ $item->lokasi }}"
+                                                        data-biaya="{{ (float) $item->estimasi_biaya }}"
+                                                        data-catatan="{{ $item->catatan }}"
+                                                        data-status="{{ $item->status }}">
+                                                    ✏️
+                                                </button>
+
                                                 <form action="{{ route('trips.itineraries.destroy', [$trip, $item]) }}" method="POST"
-                                                      onsubmit="return confirm('Hapus kegiatan ini dari jadwal?')" class="inline">
+                                                      data-confirm="Hapus kegiatan ini dari jadwal?" class="inline">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="text-slate-400 hover:text-red-600 text-xs p-1" title="Hapus">
+                                                    <button type="submit" aria-label="Hapus kegiatan {{ $item->kegiatan }}" class="text-slate-400 hover:text-red-600 text-xs p-1.5 rounded-lg hover:bg-red-50 transition" title="Hapus">
                                                         ✕
                                                     </button>
                                                 </form>
@@ -410,6 +430,60 @@
                             @endif
                         </div>
                     @endfor
+
+                    @if(isset($outOfRangeItineraries) && $outOfRangeItineraries->isNotEmpty())
+                        <div class="bg-amber-50 p-5 rounded-3xl border border-amber-200 shadow-xs space-y-4">
+                            <div>
+                                <h3 class="font-bold text-amber-900 text-sm flex items-center gap-1.5">
+                                    <span>⚠️</span> Jadwal di Luar Durasi Trip ({{ $durationDays }} Hari)
+                                </h3>
+                                <p class="text-xs text-amber-800 mt-0.5">
+                                    Kegiatan berikut memiliki nomor hari melebihi tanggal akhir perjalanan. Silakan edit untuk memindahkannya ke hari yang sesuai atau hapus jika tidak diperlukan.
+                                </p>
+                            </div>
+                            @foreach($outOfRangeItineraries as $dayNum => $dayItems)
+                                <div class="bg-white p-4 rounded-2xl border border-amber-100 space-y-2.5">
+                                    <p class="text-xs font-extrabold text-amber-800">Hari ke-{{ $dayNum }} ({{ $dayItems->count() }} Kegiatan)</p>
+                                    @foreach($dayItems as $item)
+                                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-start justify-between gap-3">
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    @if($item->waktu)
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">⏰ {{ $item->waktu }}</span>
+                                                    @endif
+                                                    <span class="font-bold text-xs text-slate-800">{{ $item->kegiatan }}</span>
+                                                </div>
+                                                @if($item->lokasi)
+                                                    <p class="text-[11px] text-slate-500 mt-1">📍 {{ $item->lokasi }}</p>
+                                                @endif
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <button type="button"
+                                                        class="edit-itinerary-btn text-slate-500 hover:text-emerald-700 text-xs p-1.5 rounded-lg hover:bg-emerald-50 transition"
+                                                        aria-label="Edit kegiatan {{ $item->kegiatan }}"
+                                                        data-action="{{ route('trips.itineraries.update', [$trip, $item]) }}"
+                                                        data-hari="{{ $item->hari_ke }}"
+                                                        data-waktu="{{ $item->waktu }}"
+                                                        data-kegiatan="{{ $item->kegiatan }}"
+                                                        data-lokasi="{{ $item->lokasi }}"
+                                                        data-biaya="{{ (float) $item->estimasi_biaya }}"
+                                                        data-catatan="{{ $item->catatan }}"
+                                                        data-status="{{ $item->status }}">
+                                                    ✏️
+                                                </button>
+                                                <form action="{{ route('trips.itineraries.destroy', [$trip, $item]) }}" method="POST"
+                                                      data-confirm="Hapus kegiatan ini dari jadwal?" class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" aria-label="Hapus kegiatan {{ $item->kegiatan }}" class="text-slate-400 hover:text-red-600 text-xs p-1.5">✕</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -646,7 +720,7 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Catatan Tambahan (Opsional)
                         </label>
-                        <div class="flex gap-3">
+                        <div class="flex flex-col sm:flex-row gap-3">
                             <input type="text" name="catatan" placeholder="Keterangan transaksi, nota, atau tempat pembelian..."
                                    class="flex-1 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500">
                             <button type="submit" 
@@ -709,14 +783,28 @@
                                         Rp {{ number_format($exp->nominal, 0, ',', '.') }}
                                     </td>
                                     <td class="p-4 pr-6 text-center whitespace-nowrap">
-                                        <form action="{{ route('trips.expenses.destroy', [$trip, $exp]) }}" method="POST"
-                                              onsubmit="return confirm('Hapus catatan pengeluaran ini?')" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-slate-400 hover:text-red-600 p-1" title="Hapus">
-                                                ✕
+                                        <div class="inline-flex items-center gap-1">
+                                            <button type="button"
+                                                    class="edit-expense-btn text-slate-400 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-50 transition"
+                                                    aria-label="Edit pengeluaran {{ $exp->judul }}"
+                                                    title="Edit pengeluaran"
+                                                    data-action="{{ route('trips.expenses.update', [$trip, $exp]) }}"
+                                                    data-judul="{{ $exp->judul }}"
+                                                    data-nominal="{{ (float) $exp->nominal }}"
+                                                    data-kategori="{{ strtolower($exp->kategori) }}"
+                                                    data-tanggal="{{ $exp->tanggal ? \Carbon\Carbon::parse($exp->tanggal)->format('Y-m-d') : '' }}"
+                                                    data-catatan="{{ $exp->catatan }}">
+                                                ✏️
                                             </button>
-                                        </form>
+                                            <form action="{{ route('trips.expenses.destroy', [$trip, $exp]) }}" method="POST"
+                                                  data-confirm="Hapus catatan pengeluaran ini?" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" aria-label="Hapus pengeluaran {{ $exp->judul }}" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition" title="Hapus">
+                                                    ✕
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -775,16 +863,17 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="packingKategoriInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Kategori <span class="text-red-500">*</span>
                         </label>
-                        <select name="kategori" required class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-semibold">
-                            <option value="Dokumen & Uang">📄 Dokumen & Uang</option>
-                            <option value="Pakaian">👕 Pakaian</option>
-                            <option value="Gadget & Elektronik">🔌 Gadget & Elektronik</option>
-                            <option value="Obat & Toiletries">💊 Obat & Toiletries</option>
-                            <option value="Aksesoris & Lainnya">🎒 Aksesoris & Lainnya</option>
-                        </select>
+                        <input type="text" id="packingKategoriInput" name="kategori" list="packingCategoryList" required
+                               value="Pakaian" placeholder="Pilih atau ketik kategori..."
+                               class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-semibold">
+                        <datalist id="packingCategoryList">
+                            @foreach($allPackingCats as $pCat)
+                                <option value="{{ $pCat }}"></option>
+                            @endforeach
+                        </datalist>
                     </div>
 
                     <div>
@@ -825,7 +914,7 @@
                 </div>
             @else
                 <div class="grid md:grid-cols-2 gap-6">
-                    @foreach($packingCats as $cat)
+                    @foreach($allPackingCats as $cat)
                         @php
                             $itemsInCat = $packingByCategory->get($cat, collect());
                         @endphp
@@ -848,7 +937,8 @@
                                                 <form action="{{ route('trips.packing.toggle', [$trip, $item]) }}" method="POST">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button type="submit" 
+                                                    <button type="submit"
+                                                            aria-label="{{ $item->is_packed ? 'Tandai belum siap: ' . $item->nama_barang : 'Tandai siap: ' . $item->nama_barang }}"
                                                             class="w-5 h-5 rounded-md border flex items-center justify-center transition {{ $item->is_packed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-emerald-500 bg-white' }}">
                                                         @if($item->is_packed) ✓ @endif
                                                     </button>
@@ -865,14 +955,26 @@
                                                 @endif
                                             </div>
 
-                                            <form action="{{ route('trips.packing.destroy', [$trip, $item]) }}" method="POST"
-                                                  onsubmit="return confirm('Hapus barang ini dari daftar?')" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-slate-400 hover:text-red-600 text-xs p-1" title="Hapus">
-                                                    ✕
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                <button type="button"
+                                                        class="edit-packing-btn text-slate-400 hover:text-emerald-700 text-xs p-1.5 rounded-lg hover:bg-emerald-50 transition"
+                                                        aria-label="Edit barang {{ $item->nama_barang }}"
+                                                        title="Edit barang"
+                                                        data-action="{{ route('trips.packing.update', [$trip, $item]) }}"
+                                                        data-nama="{{ $item->nama_barang }}"
+                                                        data-kategori="{{ $item->kategori }}"
+                                                        data-jumlah="{{ $item->jumlah }}">
+                                                    ✏️
                                                 </button>
-                                            </form>
+                                                <form action="{{ route('trips.packing.destroy', [$trip, $item]) }}" method="POST"
+                                                      data-confirm="Hapus barang ini dari daftar?" class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" aria-label="Hapus barang {{ $item->nama_barang }}" class="text-slate-400 hover:text-red-600 text-xs p-1.5 rounded-lg hover:bg-red-50 transition" title="Hapus">
+                                                        ✕
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </div>
                                     @endforeach
                                 </div>
@@ -911,9 +1013,149 @@
                     <span class="w-3 h-3 rounded-full bg-blue-600 inline-block ml-2"></span>
                     <span>Jadwal Kegiatan (Waypoints)</span>
                 </div>
-                <span class="text-slate-400">Peta ditenagai oleh Leaflet & OpenStreetMap</span>
+        <span class="text-slate-400">Peta ditenagai oleh Leaflet & OpenStreetMap</span>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- MODAL 1: EDIT ITINERARY -->
+<div id="editItineraryModal" role="dialog" aria-modal="true" aria-labelledby="editItineraryTitle"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <h3 id="editItineraryTitle" class="text-lg font-extrabold text-slate-900">✏️ Edit Kegiatan Itinerary</h3>
+            <button type="button" data-close-modal="editItineraryModal" aria-label="Tutup modal edit itinerary"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <form id="editItineraryForm" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label for="editItnHari" class="block text-xs font-bold text-slate-600 mb-1">Hari Ke</label>
+                    <select id="editItnHari" name="hari_ke" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                        @for($d = 1; $d <= max($durationDays, 1); $d++)
+                            <option value="{{ $d }}">Hari ke-{{ $d }}</option>
+                        @endfor
+                    </select>
+                </div>
+                <div>
+                    <label for="editItnWaktu" class="block text-xs font-bold text-slate-600 mb-1">Waktu</label>
+                    <input type="text" id="editItnWaktu" name="waktu" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+                <div>
+                    <label for="editItnStatus" class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+                    <select id="editItnStatus" name="status" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                        <option value="pending">Pending</option>
+                        <option value="completed">Selesai</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="editItnKegiatan" class="block text-xs font-bold text-slate-600 mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
+                <input type="text" id="editItnKegiatan" name="kegiatan" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="editItnLokasi" class="block text-xs font-bold text-slate-600 mb-1">Lokasi</label>
+                    <input type="text" id="editItnLokasi" name="lokasi" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+                <div>
+                    <label for="editItnBiaya" class="block text-xs font-bold text-slate-600 mb-1">Estimasi Biaya (Rp)</label>
+                    <input type="number" id="editItnBiaya" name="estimasi_biaya" min="0" step="1000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+            </div>
+            <div>
+                <label for="editItnCatatan" class="block text-xs font-bold text-slate-600 mb-1">Catatan</label>
+                <textarea id="editItnCatatan" name="catatan" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" data-close-modal="editItineraryModal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 2: EDIT EXPENSE -->
+<div id="editExpenseModal" role="dialog" aria-modal="true" aria-labelledby="editExpenseTitle"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <h3 id="editExpenseTitle" class="text-lg font-extrabold text-slate-900">✏️ Edit Pengeluaran</h3>
+            <button type="button" data-close-modal="editExpenseModal" aria-label="Tutup modal edit pengeluaran"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <form id="editExpenseForm" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <div>
+                <label for="editExpJudul" class="block text-xs font-bold text-slate-600 mb-1">Judul Pengeluaran <span class="text-red-500">*</span></label>
+                <input type="text" id="editExpJudul" name="judul" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="editExpNominal" class="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" id="editExpNominal" name="nominal" required min="0" step="1000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+                <div>
+                    <label for="editExpKategori" class="block text-xs font-bold text-slate-600 mb-1">Kategori <span class="text-red-500">*</span></label>
+                    <select id="editExpKategori" name="kategori" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                        <option value="transportasi">🚗 Transportasi</option>
+                        <option value="akomodasi">🏨 Akomodasi</option>
+                        <option value="makanan">🍜 Makanan</option>
+                        <option value="tiket wisata">🎟️ Tiket Wisata</option>
+                        <option value="belanja">🛍️ Belanja</option>
+                        <option value="lainnya">📦 Lainnya</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="editExpTanggal" class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+                <input type="date" id="editExpTanggal" name="tanggal" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+            </div>
+            <div>
+                <label for="editExpCatatan" class="block text-xs font-bold text-slate-600 mb-1">Catatan</label>
+                <textarea id="editExpCatatan" name="catatan" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" data-close-modal="editExpenseModal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 3: EDIT PACKING ITEM -->
+<div id="editPackingModal" role="dialog" aria-modal="true" aria-labelledby="editPackingTitle"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <h3 id="editPackingTitle" class="text-lg font-extrabold text-slate-900">✏️ Edit Barang Bawaan</h3>
+            <button type="button" data-close-modal="editPackingModal" aria-label="Tutup modal edit barang"
+                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <form id="editPackingForm" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+            <div>
+                <label for="editPackNama" class="block text-xs font-bold text-slate-600 mb-1">Nama Barang <span class="text-red-500">*</span></label>
+                <input type="text" id="editPackNama" name="nama_barang" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+            </div>
+            <div>
+                <label for="editPackKategori" class="block text-xs font-bold text-slate-600 mb-1">Kategori <span class="text-red-500">*</span></label>
+                <input type="text" id="editPackKategori" name="kategori" list="packingCategoryList" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+            </div>
+            <div>
+                <label for="editPackJumlah" class="block text-xs font-bold text-slate-600 mb-1">Jumlah <span class="text-red-500">*</span></label>
+                <input type="number" id="editPackJumlah" name="jumlah" required min="1" max="99" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" data-close-modal="editPackingModal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Simpan Perubahan</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
@@ -1010,19 +1252,32 @@
             popupAnchor: [0, -38]
         });
 
+        const destPopup = document.createElement('div');
+        destPopup.style.padding = '4px';
+        destPopup.style.fontFamily = 'inherit';
+        const destLabel = document.createElement('span');
+        destLabel.style.fontSize = '10px';
+        destLabel.style.fontWeight = '800';
+        destLabel.style.color = '#047857';
+        destLabel.style.textTransform = 'uppercase';
+        destLabel.textContent = 'Destinasi Utama';
+        const destTitle = document.createElement('h4');
+        destTitle.style.fontWeight = '800';
+        destTitle.style.fontSize = '14px';
+        destTitle.style.color = '#0f172a';
+        destTitle.style.marginTop = '2px';
+        destTitle.textContent = destinationName;
+        destPopup.appendChild(destLabel);
+        destPopup.appendChild(destTitle);
+
         L.marker([baseLat, baseLng], { icon: destIcon })
             .addTo(routeMapInstance)
-            .bindPopup(`
-                <div style="padding: 4px; font-family: inherit;">
-                    <span style="font-size: 10px; font-weight: 800; color: #047857; text-transform: uppercase;">Destinasi Utama</span>
-                    <h4 style="font-weight: 800; font-size: 14px; color: #0f172a; margin-top: 2px;">${destinationName}</h4>
-                </div>
-            `);
+            .bindPopup(destPopup);
 
         // Waypoints markers & polyline path
         const polylineCoords = [[baseLat, baseLng]];
 
-        waypoints.forEach((wp, index) => {
+        waypoints.forEach((wp) => {
             bounds.push([wp.lat, wp.lng]);
             polylineCoords.push([wp.lat, wp.lng]);
 
@@ -1030,7 +1285,7 @@
                 className: 'wp-pin',
                 html: `
                     <div style="background-color: #2563eb; color: white; border-radius: 9999px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); border: 2px solid white; font-size: 11px; font-weight: 800;">
-                        ${wp.hari}
+                        ${Number(wp.hari) || 1}
                     </div>
                 `,
                 iconSize: [30, 30],
@@ -1038,15 +1293,36 @@
                 popupAnchor: [0, -30]
             });
 
+            const wpPopup = document.createElement('div');
+            wpPopup.style.padding = '4px';
+            wpPopup.style.fontFamily = 'inherit';
+
+            const wpMeta = document.createElement('span');
+            wpMeta.style.fontSize = '10px';
+            wpMeta.style.fontWeight = '800';
+            wpMeta.style.color = '#2563eb';
+            wpMeta.textContent = `HARI KE-${wp.hari} • ${wp.waktu}`;
+
+            const wpTitle = document.createElement('h4');
+            wpTitle.style.fontWeight = '800';
+            wpTitle.style.fontSize = '13px';
+            wpTitle.style.color = '#0f172a';
+            wpTitle.style.marginTop = '2px';
+            wpTitle.textContent = wp.kegiatan;
+
+            const wpLoc = document.createElement('p');
+            wpLoc.style.fontSize = '11px';
+            wpLoc.style.color = '#64748b';
+            wpLoc.style.marginTop = '2px';
+            wpLoc.textContent = '📍 ' + wp.lokasi;
+
+            wpPopup.appendChild(wpMeta);
+            wpPopup.appendChild(wpTitle);
+            wpPopup.appendChild(wpLoc);
+
             L.marker([wp.lat, wp.lng], { icon: wpIcon })
                 .addTo(routeMapInstance)
-                .bindPopup(`
-                    <div style="padding: 4px; font-family: inherit;">
-                        <span style="font-size: 10px; font-weight: 800; color: #2563eb;">HARI KE-${wp.hari} • ${wp.waktu}</span>
-                        <h4 style="font-weight: 800; font-size: 13px; color: #0f172a; margin-top: 2px;">${wp.kegiatan}</h4>
-                        <p style="font-size: 11px; color: #64748b; margin-top: 2px;">📍 ${wp.lokasi}</p>
-                    </div>
-                `);
+                .bindPopup(wpPopup);
         });
 
         // Draw connecting route polyline
@@ -1065,13 +1341,79 @@
         }
     }
 
-    // Auto-select tab if present in query param or URL hash
+    // Auto-select tab if present in query param or URL hash & wire edit modals
     document.addEventListener('DOMContentLoaded', function() {
         const urlParams = new URLSearchParams(window.location.search);
         const tabParam = urlParams.get('tab') || (window.location.hash ? window.location.hash.substring(1) : null);
         if (tabParam && ['itinerary', 'expenses', 'packing', 'map'].includes(tabParam)) {
             switchTab(tabParam);
         }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['editItineraryModal', 'editExpenseModal', 'editPackingModal'].forEach(closeModal);
+            }
+        });
+
+        document.querySelectorAll('.edit-itinerary-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const form = document.getElementById('editItineraryForm');
+                form.action = btn.dataset.action || '';
+                document.getElementById('editItnHari').value = btn.dataset.hari || '1';
+                document.getElementById('editItnWaktu').value = btn.dataset.waktu || '';
+                document.getElementById('editItnKegiatan').value = btn.dataset.kegiatan || '';
+                document.getElementById('editItnLokasi').value = btn.dataset.lokasi || '';
+                document.getElementById('editItnBiaya').value = btn.dataset.biaya || '0';
+                document.getElementById('editItnCatatan').value = btn.dataset.catatan || '';
+                document.getElementById('editItnStatus').value = btn.dataset.status === 'completed' ? 'completed' : 'pending';
+                openModal('editItineraryModal');
+            });
+        });
+
+        document.querySelectorAll('.edit-expense-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const form = document.getElementById('editExpenseForm');
+                form.action = btn.dataset.action || '';
+                document.getElementById('editExpJudul').value = btn.dataset.judul || '';
+                document.getElementById('editExpNominal').value = btn.dataset.nominal || '0';
+                const kat = (btn.dataset.kategori || 'lainnya') === 'tiket' ? 'tiket wisata' : (btn.dataset.kategori || 'lainnya');
+                document.getElementById('editExpKategori').value = kat;
+                document.getElementById('editExpTanggal').value = btn.dataset.tanggal || '';
+                document.getElementById('editExpCatatan').value = btn.dataset.catatan || '';
+                openModal('editExpenseModal');
+            });
+        });
+
+        document.querySelectorAll('.edit-packing-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const form = document.getElementById('editPackingForm');
+                form.action = btn.dataset.action || '';
+                document.getElementById('editPackNama').value = btn.dataset.nama || '';
+                document.getElementById('editPackKategori').value = btn.dataset.kategori || 'Pakaian';
+                document.getElementById('editPackJumlah').value = btn.dataset.jumlah || '1';
+                openModal('editPackingModal');
+            });
+        });
     });
 
     // Copy shareable link to clipboard (Desktop & Mobile compatible)

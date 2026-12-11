@@ -85,10 +85,13 @@ class Destination extends Model
             'labuan-bajo' => -8.4964,
             'raja-ampat' => -0.2333,
             'gunung-bromo' => -7.942494,
-            'tokyo-jepang' => 35.6762,
-            'seoul-korea-selatan' => 37.5665,
+            'tokyo-jepang', 'tokyo-kyoto-jepang' => 35.6762,
+            'seoul-korea-selatan', 'seoul-nami-korea' => 37.5665,
+            'singapura-sentosa' => 1.2834,
+            'bangkok-phuket-thailand' => 13.7563,
             'paris-prancis' => 48.8566,
-            'swiss-alpen' => 46.8182,
+            'swiss-alpen', 'swiss-alpen-zermatt' => 46.0207,
+            'mekkah-madinah-umrah' => 21.4225,
             default => -6.2088,
         };
     }
@@ -111,22 +114,34 @@ class Destination extends Model
             'labuan-bajo' => 119.8877,
             'raja-ampat' => 130.5167,
             'gunung-bromo' => 112.953012,
-            'tokyo-jepang' => 139.6503,
-            'seoul-korea-selatan' => 126.9780,
+            'tokyo-jepang', 'tokyo-kyoto-jepang' => 139.6503,
+            'seoul-korea-selatan', 'seoul-nami-korea' => 126.9780,
+            'singapura-sentosa' => 103.8607,
+            'bangkok-phuket-thailand' => 100.5018,
             'paris-prancis' => 2.3522,
-            'swiss-alpen' => 8.2275,
+            'swiss-alpen', 'swiss-alpen-zermatt' => 7.7491,
+            'mekkah-madinah-umrah' => 39.8262,
             default => 106.8456,
         };
     }
 
     /**
-     * Automatically generate slug on saving if not provided.
+     * Automatically generate unique slug on saving if not provided.
      */
     protected static function booted(): void
     {
         static::saving(function (Destination $destination) {
             if (empty($destination->slug)) {
-                $destination->slug = Str::slug($destination->nama);
+                $baseSlug = Str::slug($destination->nama) ?: 'destinasi';
+                $slug = $baseSlug;
+                $counter = 2;
+
+                while (static::where('slug', $slug)->when($destination->exists, fn ($q) => $q->where('id', '!=', $destination->id))->exists()) {
+                    $slug = $baseSlug.'-'.$counter;
+                    $counter++;
+                }
+
+                $destination->slug = $slug;
             }
         });
     }

@@ -17,13 +17,32 @@
         </p>
     </div>
 
+    @if (!empty($restoredDraft))
+        <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-2.5">
+                <span class="text-lg">✅</span>
+                <span class="font-semibold">Draft rencana perjalanan AI Anda sebelum login telah dipulihkan. Silakan tinjau lalu klik <strong>Simpan ke Perjalanan Saya</strong>.</span>
+            </div>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- Error Banner (Hidden by default) -->
     <div id="aiErrorBanner" class="hidden mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
             <span class="text-base">⚠️</span>
             <span id="aiErrorMessage">Gagal menyusun itinerary. Periksa kembali data inputanmu.</span>
         </div>
-        <button type="button" onclick="document.getElementById('aiErrorBanner').classList.add('hidden')" class="text-red-500 hover:text-red-700">✕</button>
+        <button type="button" id="closeAiErrorBtn" aria-label="Tutup pesan error" class="text-red-500 hover:text-red-700">✕</button>
     </div>
 
     <!-- AI Generator Input Card -->
@@ -33,38 +52,40 @@
             <div class="grid md:grid-cols-3 gap-6">
                 <!-- Destinasi -->
                 <div class="md:col-span-1">
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label for="aiDestinasi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Destinasi Impian <span class="text-red-500">*</span>
                     </label>
                     <input type="text" id="aiDestinasi" name="destinasi" required
-                           value="{{ $selectedTrip ? $selectedTrip->destinasi : request('destinasi', 'Bali') }}"
+                           value="{{ $restoredDraft['destinasi'] ?? ($selectedTrip ? $selectedTrip->destinasi : request('destinasi', 'Bali')) }}"
                            placeholder="Contoh: Bali, Lombok, Yogyakarta, Tokyo..."
                            class="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
                 </div>
 
                 <!-- Tanggal Mulai -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label for="aiTanggalMulai" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Tanggal Mulai
                     </label>
                     <input type="date" id="aiTanggalMulai" name="tanggal_mulai"
-                           value="{{ date('Y-m-d', strtotime('+7 days')) }}"
+                           value="{{ $restoredDraft['tanggal_mulai'] ?? date('Y-m-d', strtotime('+7 days')) }}"
                            class="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
                 </div>
 
                 <!-- Durasi Hari -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label for="aiDurasi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Durasi Liburan <span class="text-red-500">*</span>
                     </label>
                     <select id="aiDurasi" name="durasi_hari" class="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
-                        <option value="1">1 Hari (Day Trip)</option>
-                        <option value="2">2 Hari (Weekend Getaway)</option>
-                        <option value="3" selected>3 Hari 2 Malam (Populer)</option>
-                        <option value="4">4 Hari 3 Malam</option>
-                        <option value="5">5 Hari 4 Malam</option>
-                        <option value="7">7 Hari (1 Minggu Penuh)</option>
-                        <option value="10">10 Hari (Long Trip)</option>
+                        @php $defaultDurasi = (int) ($restoredDraft['durasi_hari'] ?? 3); @endphp
+                        <option value="1" {{ $defaultDurasi === 1 ? 'selected' : '' }}>1 Hari (Day Trip)</option>
+                        <option value="2" {{ $defaultDurasi === 2 ? 'selected' : '' }}>2 Hari (Weekend Getaway)</option>
+                        <option value="3" {{ $defaultDurasi === 3 ? 'selected' : '' }}>3 Hari 2 Malam (Populer)</option>
+                        <option value="4" {{ $defaultDurasi === 4 ? 'selected' : '' }}>4 Hari 3 Malam</option>
+                        <option value="5" {{ $defaultDurasi === 5 ? 'selected' : '' }}>5 Hari 4 Malam</option>
+                        <option value="7" {{ $defaultDurasi === 7 ? 'selected' : '' }}>7 Hari (1 Minggu Penuh)</option>
+                        <option value="10" {{ $defaultDurasi === 10 ? 'selected' : '' }}>10 Hari (Long Trip)</option>
+                        <option value="14" {{ $defaultDurasi === 14 ? 'selected' : '' }}>14 Hari (Maksimal)</option>
                     </select>
                 </div>
             </div>
@@ -72,19 +93,20 @@
             <div class="grid md:grid-cols-3 gap-6">
                 <!-- Jumlah Orang -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label for="aiJumlahOrang" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Jumlah Wisatawan (Orang)
                     </label>
                     <div class="relative">
-                        <input type="number" id="aiJumlahOrang" name="jumlah_orang" min="1" max="50" value="2"
-                               class="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
+                        <input type="number" id="aiJumlahOrang" name="jumlah_orang" min="1" max="50"
+                               value="{{ $restoredDraft['jumlah_orang'] ?? 2 }}"
+                               class="w-full border border-slate-200 rounded-2xl px-4 py-3 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
                         <span class="absolute right-4 top-3.5 text-xs text-slate-400 font-bold">Orang</span>
                     </div>
                 </div>
 
                 <!-- Gaya Liburan -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label for="aiTipe" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Gaya / Tipe Liburan <span class="text-red-500">*</span>
                     </label>
                     <select id="aiTipe" name="tipe_liburan" class="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
@@ -99,7 +121,7 @@
 
                 <!-- Budget Anggaran -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label for="aiAnggaran" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Target Anggaran (Opsional)
                     </label>
                     <div class="relative">
@@ -107,7 +129,7 @@
                             Rp
                         </span>
                         <input type="number" id="aiAnggaran" name="anggaran" min="0" step="100000"
-                               value="{{ $selectedTrip ? (int)$selectedTrip->anggaran : '' }}"
+                               value="{{ $restoredDraft['rekomendasi_total_anggaran'] ?? ($selectedTrip ? (int)$selectedTrip->anggaran : '') }}"
                                placeholder="Contoh: 5000000"
                                class="w-full border border-slate-200 rounded-2xl pl-12 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
                     </div>
@@ -127,8 +149,8 @@
             <div class="pt-1 flex flex-wrap items-center gap-2 text-xs">
                 <span class="text-slate-400 font-semibold">Coba cepat:</span>
                 @foreach(['Bali', 'Lombok', 'Yogyakarta', 'Labuan Bajo', 'Bandung', 'Tokyo, Jepang', 'Swiss'] as $suggested)
-                    <button type="button" onclick="setQuickDest('{{ $suggested }}')"
-                            class="px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-600 transition font-medium cursor-pointer">
+                    <button type="button" data-quick-dest="{{ $suggested }}"
+                            class="ai-quick-dest px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-600 transition font-medium cursor-pointer">
                         {{ $suggested }}
                     </button>
                 @endforeach
@@ -149,7 +171,7 @@
     <!-- AI Output Container (hidden initially) -->
     <div id="aiResult" class="hidden space-y-8">
         <!-- Summary Box -->
-        <div class="bg-linear-to-br from-emerald-900 via-teal-900 to-slate-900 text-white p-8 md:p-10 rounded-3xl shadow-xl relative overflow-hidden">
+        <div class="bg-linear-to-br from-emerald-900 via-teal-900 to-slate-900 text-white p-6 sm:p-8 md:p-10 rounded-3xl shadow-xl relative overflow-hidden">
             <div class="relative z-10">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/10 backdrop-blur-md text-emerald-300 border border-white/10">
@@ -176,39 +198,37 @@
                     </div>
                 </div>
 
-                <!-- 1-Click Save to Trip Action -->
-                <div class="mt-8 flex flex-wrap items-center gap-4 pt-6 border-t border-white/10">
-                    @auth
-                        <form id="saveAiTripForm" action="{{ route('ai.save-trip') }}" method="POST" class="inline">
-                            @csrf
-                            <input type="hidden" name="nama_perjalanan" id="saveTripName">
-                            <input type="hidden" name="destinasi" id="saveTripDestinasi">
-                            <input type="hidden" name="tanggal_mulai" id="saveTripTanggalMulai">
-                            <input type="hidden" name="tanggal_selesai" id="saveTripTanggalSelesai">
-                            <input type="hidden" name="anggaran" id="saveTripAnggaran">
-                            <input type="hidden" name="catatan" id="saveTripCatatan">
-                            <input type="hidden" name="itineraries_json" id="saveTripItinerariesJson">
+                <!-- 1-Click Save to Trip Action (authenticated saves directly, guest saves draft & redirects to login) -->
+                <div class="mt-8 flex flex-wrap items-center gap-3 pt-6 border-t border-white/10">
+                    <form id="saveAiTripForm" action="{{ Auth::check() ? route('ai.save-trip') : route('ai.draft') }}" method="POST" class="inline">
+                        @csrf
+                        <input type="hidden" name="nama_perjalanan" id="saveTripName">
+                        <input type="hidden" name="destinasi" id="saveTripDestinasi">
+                        <input type="hidden" name="tanggal_mulai" id="saveTripTanggalMulai">
+                        <input type="hidden" name="tanggal_selesai" id="saveTripTanggalSelesai">
+                        <input type="hidden" name="anggaran" id="saveTripAnggaran">
+                        <input type="hidden" name="catatan" id="saveTripCatatan">
+                        <input type="hidden" name="itineraries_json" id="saveTripItinerariesJson">
+                        @guest
+                            <input type="hidden" name="jumlah_orang" id="saveTripJumlahOrang">
+                            <input type="hidden" name="tipe_liburan_label" id="saveTripTipeLabel">
+                            <input type="hidden" name="ringkasan_ai" id="saveTripRingkasan">
+                            <input type="hidden" name="tips_json" id="saveTripTipsJson">
+                        @endguest
 
-                            <button type="submit" id="saveAiTripBtn"
-                                    class="inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl text-sm transition shadow-lg transform active:scale-95 cursor-pointer">
-                                <span>💾</span>
-                                <span id="saveAiTripBtnText">Simpan ke Perjalanan Saya (1-Klik)</span>
-                            </button>
-                        </form>
-                    @else
-                        <a href="{{ route('login') }}" 
-                           class="inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl text-sm transition shadow-lg">
-                            <span>🔑</span>
-                            <span>Masuk untuk Simpan Rencana Ini</span>
-                        </a>
-                    @endauth
+                        <button type="submit" id="saveAiTripBtn"
+                                class="inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl text-sm transition shadow-lg transform active:scale-95 cursor-pointer">
+                            <span>{{ Auth::check() ? '💾' : '🔑' }}</span>
+                            <span id="saveAiTripBtnText">{{ Auth::check() ? 'Simpan ke Perjalanan Saya (1-Klik)' : 'Masuk & Simpan Rencana Ini' }}</span>
+                        </button>
+                    </form>
 
                     <a id="customTripLink" href="{{ route('trips.create') }}" 
                        class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm transition border border-white/20">
                         <span>✏️ Sesuaikan Manual di Form Trip</span>
                     </a>
 
-                    <button type="button" id="copyFullPlanBtn" onclick="copyFullAiPlan(this)"
+                    <button type="button" id="copyFullPlanBtn"
                             class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm transition border border-white/20 cursor-pointer">
                         <span>📋</span>
                         <span>Salin Semua Rencana</span>
@@ -251,7 +271,7 @@
                     <span class="text-xl">💡</span>
                     <h4 class="font-extrabold text-slate-900 text-base">Tips Pintar dari Asisten AI Triply</h4>
                 </div>
-                <button type="button" id="copyTipsBtn" onclick="copyAiTips(this)"
+                <button type="button" id="copyTipsBtn"
                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition cursor-pointer">
                     <span>📋</span>
                     <span>Salin Tips</span>
@@ -271,11 +291,20 @@
 
 @push('scripts')
 <script>
-    function setQuickDest(dest) {
-        document.getElementById('aiDestinasi').value = dest;
-    }
-
     let currentAiData = null;
+
+    document.querySelectorAll('.ai-quick-dest').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.getElementById('aiDestinasi').value = btn.dataset.quickDest || '';
+        });
+    });
+
+    const closeAiErrorBtn = document.getElementById('closeAiErrorBtn');
+    if (closeAiErrorBtn) {
+        closeAiErrorBtn.addEventListener('click', () => {
+            document.getElementById('aiErrorBanner').classList.add('hidden');
+        });
+    }
 
     document.getElementById('aiTripForm').addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -291,8 +320,8 @@
 
         errorBanner.classList.add('hidden');
         submitBtn.disabled = true;
-        btnText.innerText = 'AI Sedang Menyusun...';
-        btnIcon.innerText = '⏳';
+        btnText.textContent = 'AI Sedang Menyusun...';
+        btnIcon.textContent = '⏳';
         loading.classList.remove('hidden');
         result.classList.add('hidden');
 
@@ -310,22 +339,22 @@
             const data = await response.json();
 
             if (!response.ok || !data.success) {
-                errorMessage.innerText = data.message || 'Gagal menyusun itinerary. Pastikan data form sudah lengkap dan benar.';
+                errorMessage.textContent = data.message || 'Gagal menyusun itinerary. Pastikan data form sudah lengkap dan benar.';
                 errorBanner.classList.remove('hidden');
                 errorBanner.scrollIntoView({ behavior: 'smooth' });
                 return;
             }
 
             currentAiData = data.data;
-            renderAiResult(data.data);
+            renderAiResult(data.data, true);
         } catch (err) {
             console.error(err);
-            errorMessage.innerText = 'Terjadi kesalahan sistem saat menghubungi layanan AI. Silakan coba sesaat lagi.';
+            errorMessage.textContent = 'Terjadi kesalahan sistem saat menghubungi layanan AI. Silakan coba sesaat lagi.';
             errorBanner.classList.remove('hidden');
         } finally {
             submitBtn.disabled = false;
-            btnText.innerText = 'Generate Itinerary Otomatis Sekarang';
-            btnIcon.innerText = '✨';
+            btnText.textContent = 'Generate Itinerary Otomatis Sekarang';
+            btnIcon.textContent = '✨';
             loading.classList.add('hidden');
         }
     });
@@ -334,108 +363,179 @@
         return 'Rp ' + Number(number).toLocaleString('id-ID');
     }
 
-    function renderAiResult(data) {
-        document.getElementById('resTitle').innerText = `${data.durasi_hari} Hari di ${data.destinasi}`;
-        document.getElementById('resTipeBadge').innerText = data.tipe_liburan;
-        document.getElementById('resSummary').innerText = data.ringkasan_ai;
-        document.getElementById('resDurationParty').innerText = `${data.durasi_hari} Hari • ${data.jumlah_orang} Orang`;
-        document.getElementById('resTotalKegiatan').innerText = formatRupiah(data.estimasi_total_kegiatan);
-        document.getElementById('resTotalAnggaran').innerText = formatRupiah(data.rekomendasi_total_anggaran);
-        document.getElementById('resDaysCount').innerText = `${data.durasi_hari} Hari Rencana`;
+    function createSafeActivityCard(act) {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+
+        const left = document.createElement('div');
+        left.className = 'flex-1 min-w-0';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex flex-wrap items-center gap-2 mb-1';
+
+        const timeBadge = document.createElement('span');
+        timeBadge.className = 'font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px]';
+        timeBadge.textContent = '⏰ ' + (act.waktu || '09:00');
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'font-bold text-slate-800 text-sm break-words';
+        titleSpan.textContent = act.kegiatan || '';
+
+        topRow.appendChild(timeBadge);
+        topRow.appendChild(titleSpan);
+        left.appendChild(topRow);
+
+        const locP = document.createElement('p');
+        locP.className = 'text-slate-500 flex items-center gap-1 mt-0.5 break-words';
+        const locPin = document.createElement('span');
+        locPin.textContent = '📍';
+        const locText = document.createElement('span');
+        locText.textContent = act.lokasi || '';
+        locP.appendChild(locPin);
+        locP.appendChild(locText);
+        left.appendChild(locP);
+
+        if (act.catatan) {
+            const noteP = document.createElement('p');
+            noteP.className = 'text-slate-400 italic mt-1 break-words';
+            noteP.textContent = '💬 ' + act.catatan;
+            left.appendChild(noteP);
+        }
+
+        const right = document.createElement('div');
+        right.className = 'shrink-0 text-left sm:text-right';
+
+        const costBadge = document.createElement('span');
+        costBadge.className = 'inline-block px-3 py-1 rounded-xl bg-white border border-slate-200 font-extrabold text-emerald-700';
+        costBadge.textContent = formatRupiah(act.estimasi_biaya || 0);
+        right.appendChild(costBadge);
+
+        card.appendChild(left);
+        card.appendChild(right);
+
+        return card;
+    }
+
+    function renderAiResult(data, shouldScroll = true) {
+        currentAiData = data;
+
+        document.getElementById('resTitle').textContent = `${data.durasi_hari} Hari di ${data.destinasi}`;
+        document.getElementById('resTipeBadge').textContent = data.tipe_liburan;
+        document.getElementById('resSummary').textContent = data.ringkasan_ai;
+        document.getElementById('resDurationParty').textContent = `${data.durasi_hari} Hari • ${data.jumlah_orang} Orang`;
+        document.getElementById('resTotalKegiatan').textContent = formatRupiah(data.estimasi_total_kegiatan);
+        document.getElementById('resTotalAnggaran').textContent = formatRupiah(data.rekomendasi_total_anggaran);
+        document.getElementById('resDaysCount').textContent = `${data.durasi_hari} Hari Rencana`;
 
         // Direct create trip link with prefill parameters
         const customTripLink = document.getElementById('customTripLink');
         customTripLink.href = `{{ route('trips.create') }}?destinasi=${encodeURIComponent(data.destinasi)}&anggaran=${encodeURIComponent(data.rekomendasi_total_anggaran)}`;
 
-        // Populate save form inputs
+        // Populate save / draft form inputs safely via .value
         const saveTripName = document.getElementById('saveTripName');
         if (saveTripName) {
-            saveTripName.value = `Liburan ke ${data.destinasi} (${data.tipe_liburan})`;
+            saveTripName.value = data.nama_perjalanan || `Liburan ke ${data.destinasi} (${data.tipe_liburan})`;
             document.getElementById('saveTripDestinasi').value = data.destinasi;
             document.getElementById('saveTripTanggalMulai').value = data.tanggal_mulai;
             document.getElementById('saveTripTanggalSelesai').value = data.tanggal_selesai;
             document.getElementById('saveTripAnggaran').value = data.rekomendasi_total_anggaran;
-            document.getElementById('saveTripCatatan').value = `${data.ringkasan_ai}\n\nTips:\n- ` + data.tips.join('\n- ');
-            document.getElementById('saveTripItinerariesJson').value = JSON.stringify(data.days);
+            document.getElementById('saveTripCatatan').value = data.catatan || (`${data.ringkasan_ai}\n\nTips:\n- ` + (data.tips || []).join('\n- '));
+            document.getElementById('saveTripItinerariesJson').value = JSON.stringify(data.days || []);
+
+            const paxEl = document.getElementById('saveTripJumlahOrang');
+            if (paxEl) paxEl.value = data.jumlah_orang || 1;
+            const labelEl = document.getElementById('saveTripTipeLabel');
+            if (labelEl) labelEl.value = data.tipe_liburan || '';
+            const sumEl = document.getElementById('saveTripRingkasan');
+            if (sumEl) sumEl.value = data.ringkasan_ai || '';
+            const tipsEl = document.getElementById('saveTripTipsJson');
+            if (tipsEl) tipsEl.value = JSON.stringify(data.tips || []);
         }
 
         // Matched Destination Card
         const matchedContainer = document.getElementById('resMatchedDestContainer');
         if (data.matched_destination) {
-            document.getElementById('resMatchedDestTitle').innerText = data.matched_destination.nama;
-            document.getElementById('resMatchedDestLocation').innerText = `📍 ${data.matched_destination.lokasi} • ⭐ ${data.matched_destination.rating}`;
-            document.getElementById('resMatchedDestImg').src = data.matched_destination.image_url;
-            document.getElementById('resMatchedDestLink').href = `/destinasi/${data.matched_destination.slug}`;
+            document.getElementById('resMatchedDestTitle').textContent = data.matched_destination.nama;
+            document.getElementById('resMatchedDestLocation').textContent = `📍 ${data.matched_destination.lokasi} • ⭐ ${data.matched_destination.rating}`;
+            const matchedImg = document.getElementById('resMatchedDestImg');
+            matchedImg.src = data.matched_destination.image_url;
+            matchedImg.alt = data.matched_destination.nama;
+            document.getElementById('resMatchedDestLink').href = `/destinasi/${encodeURIComponent(data.matched_destination.slug)}`;
             matchedContainer.classList.remove('hidden');
         } else {
             matchedContainer.classList.add('hidden');
         }
 
-        // Days container
+        // Days container (safe DOM construction — ZERO innerHTML)
         const daysContainer = document.getElementById('resDaysContainer');
-        daysContainer.innerHTML = '';
+        daysContainer.replaceChildren();
 
-        data.days.forEach(day => {
+        (data.days || []).forEach(day => {
             const dayCard = document.createElement('div');
             dayCard.className = 'bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs';
 
-            let activitiesHtml = '';
-            day.activities.forEach(act => {
-                activitiesHtml += `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                        <div class="flex-1">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px]">⏰ ${act.waktu}</span>
-                                <span class="font-bold text-slate-800 text-sm">${act.kegiatan}</span>
-                            </div>
-                            <p class="text-slate-500 flex items-center gap-1 mt-0.5">
-                                <span>📍</span> <span>${act.lokasi}</span>
-                            </p>
-                            ${act.catatan ? `<p class="text-slate-400 italic mt-1">💬 ${act.catatan}</p>` : ''}
-                        </div>
-                        <div class="shrink-0 text-right sm:text-right">
-                            <span class="inline-block px-3 py-1 rounded-xl bg-white border border-slate-200 font-extrabold text-emerald-700">
-                                ${formatRupiah(act.estimasi_biaya)}
-                            </span>
-                        </div>
-                    </div>
-                `;
+            const header = document.createElement('div');
+            header.className = 'flex items-center justify-between pb-3 border-b border-slate-100 mb-4';
+
+            const headerInner = document.createElement('div');
+            headerInner.className = 'flex items-center gap-2';
+
+            const dayBadge = document.createElement('span');
+            dayBadge.className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0';
+            dayBadge.textContent = 'H' + day.hari_ke;
+
+            const titleWrap = document.createElement('div');
+            const dayTitle = document.createElement('h4');
+            dayTitle.className = 'font-extrabold text-slate-900 text-sm sm:text-base';
+            dayTitle.textContent = day.judul || ('Hari ke-' + day.hari_ke);
+
+            const dayCost = document.createElement('span');
+            dayCost.className = 'text-xs text-slate-400 font-semibold';
+            dayCost.textContent = 'Total Biaya Hari Ini: ' + formatRupiah(day.total_estimasi || 0);
+
+            titleWrap.appendChild(dayTitle);
+            titleWrap.appendChild(dayCost);
+            headerInner.appendChild(dayBadge);
+            headerInner.appendChild(titleWrap);
+            header.appendChild(headerInner);
+
+            const actList = document.createElement('div');
+            actList.className = 'space-y-2.5';
+
+            (day.activities || []).forEach(act => {
+                actList.appendChild(createSafeActivityCard(act));
             });
 
-            dayCard.innerHTML = `
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center">
-                            H${day.hari_ke}
-                        </span>
-                        <div>
-                            <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">${day.judul}</h4>
-                            <span class="text-xs text-slate-400 font-semibold">Total Biaya Hari Ini: ${formatRupiah(day.total_estimasi)}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="space-y-2.5">
-                    ${activitiesHtml}
-                </div>
-            `;
-
+            dayCard.appendChild(header);
+            dayCard.appendChild(actList);
             daysContainer.appendChild(dayCard);
         });
 
-        // Tips List
+        // Tips List (safe DOM construction)
         const tipsList = document.getElementById('resTipsList');
-        tipsList.innerHTML = '';
-        data.tips.forEach(tip => {
+        tipsList.replaceChildren();
+        (data.tips || []).forEach(tip => {
             const li = document.createElement('li');
             li.className = 'flex items-start gap-2';
-            li.innerHTML = `<span class="text-amber-500 font-bold shrink-0">✔</span> <span>${tip}</span>`;
+
+            const icon = document.createElement('span');
+            icon.className = 'text-amber-500 font-bold shrink-0';
+            icon.textContent = '✔';
+
+            const tipText = document.createElement('span');
+            tipText.textContent = tip;
+
+            li.appendChild(icon);
+            li.appendChild(tipText);
             tipsList.appendChild(li);
         });
 
         // Show result & scroll into view smoothly
         const resultSection = document.getElementById('aiResult');
         resultSection.classList.remove('hidden');
-        resultSection.scrollIntoView({ behavior: 'smooth' });
+        if (shouldScroll) {
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
     }
 
     // Save AI Trip form handler
@@ -446,7 +546,7 @@
             const saveBtnText = document.getElementById('saveAiTripBtnText');
             if (saveBtn) {
                 saveBtn.disabled = true;
-                saveBtnText.innerText = 'Menyimpan Rencana...';
+                saveBtnText.textContent = 'Memproses...';
             }
         });
     }
@@ -458,7 +558,7 @@
         const msgEl = document.getElementById('copyToastMsg');
         if (!toast || !msgEl) return;
 
-        msgEl.innerText = message;
+        msgEl.textContent = message;
         toast.classList.remove('hidden');
         toast.classList.add('flex');
 
@@ -491,10 +591,10 @@
             }
 
             if (btn) {
-                const originalHtml = btn.innerHTML;
-                btn.innerHTML = '<span>✅</span><span>Tersalin!</span>';
+                const originalNodes = Array.from(btn.childNodes).map(n => n.cloneNode(true));
+                btn.textContent = '✅ Tersalin!';
                 setTimeout(() => {
-                    btn.innerHTML = originalHtml;
+                    btn.replaceChildren(...originalNodes);
                 }, 2000);
             }
             showCopyToast(toastMsg || 'Teks berhasil disalin ke clipboard!');
@@ -504,39 +604,51 @@
         }
     }
 
-    function copyAiTips(btn) {
-        if (!currentAiData || !currentAiData.tips) return;
-        const text = `💡 Tips Perjalanan AI Triply (${currentAiData.destinasi}):\n` +
-            currentAiData.tips.map((t, i) => `${i + 1}. ${t}`).join('\n');
-        copyTextToClipboard(text, btn, 'Tips perjalanan AI berhasil disalin ke clipboard!');
-    }
-
-    function copyFullAiPlan(btn) {
-        if (!currentAiData) return;
-        const d = currentAiData;
-        let lines = [
-            `✨ RENCANA PERJALANAN TRIPLY AI`,
-            `Destinasi: ${d.destinasi}`,
-            `Durasi: ${d.durasi_hari} Hari (${d.jumlah_orang} Orang)`,
-            `Gaya Liburan: ${d.tipe_liburan}`,
-            `Saran Total Anggaran: ${formatRupiah(d.rekomendasi_total_anggaran)}`,
-            '',
-            `Ringkasan: ${d.ringkasan_ai}`,
-            '',
-            `🗓️ JADWAL HARIAN:`
-        ];
-
-        d.days.forEach(day => {
-            lines.push(`\n--- ${day.judul} ---`);
-            day.activities.forEach(act => {
-                lines.push(`• [${act.waktu}] ${act.kegiatan} (${act.lokasi}) - ${formatRupiah(act.estimasi_biaya)}`);
-            });
+    const copyTipsBtn = document.getElementById('copyTipsBtn');
+    if (copyTipsBtn) {
+        copyTipsBtn.addEventListener('click', () => {
+            if (!currentAiData || !currentAiData.tips) return;
+            const text = `💡 Tips Perjalanan AI Triply (${currentAiData.destinasi}):\n` +
+                currentAiData.tips.map((t, i) => `${i + 1}. ${t}`).join('\n');
+            copyTextToClipboard(text, copyTipsBtn, 'Tips perjalanan AI berhasil disalin ke clipboard!');
         });
-
-        lines.push(`\n💡 TIPS PERJALANAN:`);
-        d.tips.forEach((tip, i) => lines.push(`${i + 1}. ${tip}`));
-
-        copyTextToClipboard(lines.join('\n'), btn, 'Seluruh itinerary & tips AI berhasil disalin!');
     }
+
+    const copyFullPlanBtn = document.getElementById('copyFullPlanBtn');
+    if (copyFullPlanBtn) {
+        copyFullPlanBtn.addEventListener('click', () => {
+            if (!currentAiData) return;
+            const d = currentAiData;
+            const lines = [
+                '✨ RENCANA PERJALANAN TRIPLY AI',
+                `Destinasi: ${d.destinasi}`,
+                `Durasi: ${d.durasi_hari} Hari (${d.jumlah_orang} Orang)`,
+                `Gaya Liburan: ${d.tipe_liburan}`,
+                `Saran Total Anggaran: ${formatRupiah(d.rekomendasi_total_anggaran)}`,
+                '',
+                `Ringkasan: ${d.ringkasan_ai}`,
+                '',
+                '🗓️ JADWAL HARIAN:'
+            ];
+
+            (d.days || []).forEach(day => {
+                lines.push(`\n--- ${day.judul} ---`);
+                (day.activities || []).forEach(act => {
+                    lines.push(`• [${act.waktu}] ${act.kegiatan} (${act.lokasi}) - ${formatRupiah(act.estimasi_biaya)}`);
+                });
+            });
+
+            lines.push('\n💡 TIPS PERJALANAN:');
+            (d.tips || []).forEach((tip, i) => lines.push(`${i + 1}. ${tip}`));
+
+            copyTextToClipboard(lines.join('\n'), copyFullPlanBtn, 'Seluruh itinerary & tips AI berhasil disalin!');
+        });
+    }
+
+    @if (!empty($restoredDraft))
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAiResult(@json($restoredDraft), false);
+        });
+    @endif
 </script>
 @endpush

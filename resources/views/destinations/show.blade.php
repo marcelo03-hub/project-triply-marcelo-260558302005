@@ -280,15 +280,37 @@
             popupAnchor: [0, -36]
         });
 
-        const popupContent = `
-            <div style="padding: 6px; font-family: inherit;">
-                <h4 style="font-weight: 800; font-size: 14px; color: #0f172a; margin-bottom: 2px;">${title}</h4>
-                <p style="font-size: 12px; color: #64748b; margin-bottom: 6px;">📍 ${locationText}</p>
-                <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener noreferrer" style="display: inline-block; font-size: 11px; font-weight: 700; color: #047857; text-decoration: underline;">
-                    Buka Rute di Google Maps →
-                </a>
-            </div>
-        `;
+        const popupContent = document.createElement('div');
+        popupContent.style.padding = '6px';
+        popupContent.style.fontFamily = 'inherit';
+
+        const popupTitle = document.createElement('h4');
+        popupTitle.style.fontWeight = '800';
+        popupTitle.style.fontSize = '14px';
+        popupTitle.style.color = '#0f172a';
+        popupTitle.style.marginBottom = '2px';
+        popupTitle.textContent = title;
+
+        const popupLoc = document.createElement('p');
+        popupLoc.style.fontSize = '12px';
+        popupLoc.style.color = '#64748b';
+        popupLoc.style.marginBottom = '6px';
+        popupLoc.textContent = '📍 ' + locationText;
+
+        const popupLink = document.createElement('a');
+        popupLink.href = `https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
+        popupLink.target = '_blank';
+        popupLink.rel = 'noopener noreferrer';
+        popupLink.style.display = 'inline-block';
+        popupLink.style.fontSize = '11px';
+        popupLink.style.fontWeight = '700';
+        popupLink.style.color = '#047857';
+        popupLink.style.textDecoration = 'underline';
+        popupLink.textContent = 'Buka Rute di Google Maps →';
+
+        popupContent.appendChild(popupTitle);
+        popupContent.appendChild(popupLoc);
+        popupContent.appendChild(popupLink);
 
         L.marker([lat, lng], { icon: customIcon })
             .addTo(map)

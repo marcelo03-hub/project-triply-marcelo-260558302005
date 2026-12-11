@@ -26,13 +26,6 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="mb-8 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-3">
-            <span class="text-lg">✅</span>
-            <span class="font-medium">{{ session('success') }}</span>
-        </div>
-    @endif
-
     <!-- Favorites Grid or Empty State -->
     @if($favorites->isEmpty())
         <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200 p-8">

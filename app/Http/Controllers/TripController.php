@@ -108,9 +108,10 @@ class TripController extends Controller
         $trip->load(['itineraries', 'expenses', 'packingItems', 'user']);
         $start = Carbon::parse($trip->tanggal_mulai);
         $end = Carbon::parse($trip->tanggal_selesai);
-        $durationDays = max(1, $start->diffInDays($end) + 1);
+        $durationDays = max(1, (int) $start->diffInDays($end) + 1);
 
         $itinerariesByDay = $trip->itineraries->groupBy('hari_ke');
+        $outOfRangeItineraries = $trip->itineraries->where('hari_ke', '>', $durationDays)->groupBy('hari_ke');
         $totalItineraryCost = $trip->totalItineraryCost();
         $totalActualExpense = $trip->totalActualExpense();
 
@@ -122,6 +123,8 @@ class TripController extends Controller
         $packedCount = $packingItems->where('is_packed', true)->count();
         $packingPercentage = $totalPacking > 0 ? round(($packedCount / $totalPacking) * 100) : 0;
         $packingByCategory = $packingItems->groupBy('kategori');
+        $standardPackingCats = ['Dokumen & Uang', 'Pakaian', 'Gadget & Elektronik', 'Obat & Toiletries', 'Aksesoris & Lainnya'];
+        $allPackingCats = collect($standardPackingCats)->merge($packingByCategory->keys())->unique()->values();
         $destination = $trip->findDestination();
 
         // Simple default budget breakdown suggestion
@@ -164,6 +167,7 @@ class TripController extends Controller
             'durationDays',
             'budgetBreakdown',
             'itinerariesByDay',
+            'outOfRangeItineraries',
             'totalItineraryCost',
             'totalActualExpense',
             'expenses',
@@ -173,6 +177,7 @@ class TripController extends Controller
             'packedCount',
             'packingPercentage',
             'packingByCategory',
+            'allPackingCats',
             'destination'
         ));
     }
@@ -250,12 +255,14 @@ class TripController extends Controller
     public function anggaran(): View
     {
         $userId = Auth::id();
-        $trips = Trip::with('itineraries')
+        $trips = Trip::with(['itineraries', 'expenses'])
             ->where('user_id', $userId)
             ->orderBy('tanggal_mulai', 'desc')
             ->get();
 
-        $totalAnggaran = $trips->sum('anggaran');
+        $totalAnggaran = (float) $trips->sum('anggaran');
+        $totalActualExpense = (float) $trips->sum(fn ($trip) => $trip->expenses->sum('nominal'));
+        $remainingBudget = $totalAnggaran - $totalActualExpense;
         $averageAnggaran = $trips->count() > 0 ? $totalAnggaran / $trips->count() : 0;
         $maxTrip = $trips->sortByDesc('anggaran')->first();
 
@@ -263,11 +270,12 @@ class TripController extends Controller
         $budgetByDestination = $trips->groupBy('destinasi')->map(function ($group) {
             return [
                 'total' => $group->sum('anggaran'),
+                'actual' => $group->sum(fn ($trip) => $trip->expenses->sum('nominal')),
                 'count' => $group->count(),
             ];
         })->sortByDesc('total');
 
-        return view('anggaran', compact('trips', 'totalAnggaran', 'averageAnggaran', 'maxTrip', 'budgetByDestination'));
+        return view('anggaran', compact('trips', 'totalAnggaran', 'totalActualExpense', 'remainingBudget', 'averageAnggaran', 'maxTrip', 'budgetByDestination'));
     }
 
     /**
@@ -277,15 +285,33 @@ class TripController extends Controller
     {
         Gate::authorize('view', $trip);
 
-        $trip->load(['itineraries', 'user', 'expenses']);
+        $trip->load(['itineraries', 'user', 'expenses', 'packingItems']);
         $start = Carbon::parse($trip->tanggal_mulai);
         $end = Carbon::parse($trip->tanggal_selesai);
-        $durationDays = max(1, $start->diffInDays($end) + 1);
+        $durationDays = max(1, (int) $start->diffInDays($end) + 1);
         $itinerariesByDay = $trip->itineraries->groupBy('hari_ke');
+        $outOfRangeItineraries = $trip->itineraries->where('hari_ke', '>', $durationDays)->groupBy('hari_ke');
         $totalItineraryCost = $trip->totalItineraryCost();
         $totalActualExpense = $trip->totalActualExpense();
+        $remainingBudget = (float) $trip->anggaran - $totalActualExpense;
+        $expenses = $trip->expenses;
+        $packingItems = $trip->packingItems;
+        $totalPacking = $packingItems->count();
+        $packedCount = $packingItems->where('is_packed', true)->count();
 
-        $pdf = Pdf::loadView('trips.pdf', compact('trip', 'durationDays', 'itinerariesByDay', 'totalItineraryCost', 'totalActualExpense'));
+        $pdf = Pdf::loadView('trips.pdf', compact(
+            'trip',
+            'durationDays',
+            'itinerariesByDay',
+            'outOfRangeItineraries',
+            'totalItineraryCost',
+            'totalActualExpense',
+            'remainingBudget',
+            'expenses',
+            'packingItems',
+            'totalPacking',
+            'packedCount'
+        ));
 
         $filename = 'Triply-Itinerary-'.Str::slug($trip->nama_perjalanan).'.pdf';
 
@@ -345,14 +371,16 @@ class TripController extends Controller
 
         $start = Carbon::parse($trip->tanggal_mulai);
         $end = Carbon::parse($trip->tanggal_selesai);
-        $durationDays = max(1, $start->diffInDays($end) + 1);
+        $durationDays = max(1, (int) $start->diffInDays($end) + 1);
         $itinerariesByDay = $trip->itineraries->groupBy('hari_ke');
+        $outOfRangeItineraries = $trip->itineraries->where('hari_ke', '>', $durationDays)->groupBy('hari_ke');
         $destination = $trip->findDestination();
 
         return view('trips.shared', compact(
             'trip',
             'durationDays',
             'itinerariesByDay',
+            'outOfRangeItineraries',
             'destination'
         ));
     }
