@@ -14,281 +14,176 @@
 @endpush
 
 @section('content')
-<div class="max-w-6xl mx-auto px-6 md:px-12 py-10">
-    <!-- Breadcrumb & Action Bar -->
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <a href="{{ route('trips.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline">
-            <span>←</span> Kembali ke Perjalanan Saya
-        </a>
-
-        <!-- Top Actions -->
-        <div class="flex flex-wrap items-center gap-2">
-            <!-- Download PDF Button -->
-            <a href="{{ route('trips.pdf', $trip) }}" target="_blank"
-               class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs md:text-sm font-bold shadow-xs transition transform active:scale-95">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <span>Download PDF</span>
-            </a>
-
-            <!-- Edit Button -->
-            <a href="{{ route('trips.edit', $trip) }}" 
-               class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs md:text-sm font-bold transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                </svg>
-                <span>Edit Rencana</span>
-            </a>
-
-            <!-- Delete Form -->
-            <form action="{{ route('trips.destroy', $trip) }}" method="POST" 
-                  data-confirm="Apakah kamu yakin ingin menghapus rencana liburan ini?">
-                @csrf
-                @method('DELETE')
-                <button type="submit" 
-                        class="inline-flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs md:text-sm font-bold transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                    <span>Hapus</span>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    @if ($errors->any())
-        <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
-            <p class="font-bold mb-1">Periksa kembali data yang dimasukkan:</p>
-            <ul class="list-disc list-inside space-y-0.5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <!-- Main Trip Card Header -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 md:p-10 mb-8">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
-            <div>
-                @php
-                    $badgeStyles = [
-                        'planned' => 'bg-orange-100 text-orange-800 border-orange-200',
-                        'ongoing' => 'bg-emerald-100 text-emerald-800 border-emerald-200 animate-pulse',
-                        'completed' => 'bg-slate-100 text-slate-700 border-slate-200',
-                    ];
-                    $badgeText = [
-                        'planned' => '⏳ Direncanakan',
-                        'ongoing' => '✈️ Sedang Berlangsung',
-                        'completed' => '✅ Telah Selesai',
-                    ];
-                @endphp
-                <div class="flex flex-wrap items-center gap-2 mb-2">
-                    <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold border {{ $badgeStyles[$trip->status] ?? 'bg-slate-100' }}">
-                        {{ $badgeText[$trip->status] ?? ucfirst($trip->status) }}
-                    </span>
-                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                        📍 {{ $trip->destinasi }}
-                    </span>
-                    @if($trip->user)
-                        <span class="text-xs text-slate-500 bg-slate-50 px-2.5 py-0.5 rounded-full">
-                            👤 {{ $trip->user->name }}
-                        </span>
-                    @endif
-                </div>
-                <h1 class="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    {{ $trip->nama_perjalanan }}
-                </h1>
-            </div>
-
-            <!-- Stats Overview Badges -->
-            <div class="flex flex-wrap items-center gap-3 md:text-right">
-                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl">
-                    <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Target Anggaran</span>
-                    <span class="text-xl md:text-2xl font-extrabold text-emerald-700 block">
-                        Rp {{ number_format($trip->anggaran, 0, ',', '.') }}
-                    </span>
-                    <span class="text-[11px] text-emerald-600 block mt-0.5">
-                        Biaya Terjadwal: Rp {{ number_format($totalItineraryCost, 0, ',', '.') }}
-                    </span>
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Pengeluaran Aktual</span>
-                    <span class="text-xl md:text-2xl font-extrabold text-slate-900 block">
-                        Rp {{ number_format($totalActualExpense, 0, ',', '.') }}
-                    </span>
-                    @php
-                        $diff = $trip->anggaran - $totalActualExpense;
-                    @endphp
-                    <span class="text-[11px] font-bold block mt-0.5 {{ $diff < 0 ? 'text-red-600' : 'text-emerald-700' }}">
-                        {{ $diff < 0 ? 'Melebihi Rp ' . number_format(abs($diff), 0, ',', '.') : 'Sisa Rp ' . number_format($diff, 0, ',', '.') }}
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Schedule Dates & Duration Summary -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 text-sm">
-            <div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tanggal Mulai</p>
-                <p class="font-bold text-slate-800 text-base mt-0.5">
-                    {{ \Carbon\Carbon::parse($trip->tanggal_mulai)->format('d F Y') }}
-                </p>
-            </div>
-            <div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tanggal Selesai</p>
-                <p class="font-bold text-slate-800 text-base mt-0.5">
-                    {{ \Carbon\Carbon::parse($trip->tanggal_selesai)->format('d F Y') }}
-                </p>
-            </div>
-            <div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Durasi Liburan</p>
-                <p class="font-bold text-emerald-700 text-base mt-0.5">
-                    {{ $durationDays }} Hari Penuh
-                </p>
-            </div>
-        </div>
-
-        @if($trip->catatan)
-            <div class="mt-6 pt-6 border-t border-slate-100 bg-slate-50 p-5 rounded-2xl">
-                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">📝 Catatan & Preferensi:</p>
-                <p class="text-slate-700 text-sm leading-relaxed whitespace-pre-line">{{ $trip->catatan }}</p>
-            </div>
-        @endif
-
-        <!-- Public Shareable Link Controls -->
-        <div class="mt-6 pt-6 border-t border-slate-100">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-extrabold text-slate-900">🔗 Bagikan Itinerary Publik (Read-Only)</span>
-                        @if($trip->is_shared)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Aktif</span>
-                        @else
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Nonaktif</span>
-                        @endif
-                    </div>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Pengunjung dapat melihat jadwal & peta tanpa login. Data pribadi, catatan & keuangan tetap tersembunyi.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <form action="{{ route('trips.share.toggle', $trip) }}" method="POST" class="inline">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit"
-                                class="px-4 py-2 rounded-xl text-xs font-bold transition shadow-2xs {{ $trip->is_shared ? 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200' : 'bg-emerald-700 hover:bg-emerald-800 text-white' }}">
-                            {{ $trip->is_shared ? 'Nonaktifkan Link' : '✨ Aktifkan Link Berbagi' }}
-                        </button>
-                    </form>
-
-                    @if($trip->is_shared && $trip->share_url)
-                        <form action="{{ route('trips.share.regenerate', $trip) }}" method="POST" class="inline"
-                              data-confirm="Buat link berbagi baru? Link lama tidak akan dapat diakses lagi.">
-                            @csrf
-                            <button type="submit"
-                                    class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
-                                    title="Buat ulang token link">
-                                🔄 Reset Link
-                            </button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-
-            @if($trip->is_shared && $trip->share_url)
-                <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl">
-                    <input type="text" id="shareLinkInput" readonly value="{{ $trip->share_url }}"
-                           class="flex-1 bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none">
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="copyShareLinkBtn"
-                                class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer">
-                            📋 Salin Link
-                        </button>
-                        <a href="{{ $trip->share_url }}" target="_blank" rel="noopener noreferrer"
-                           class="px-4 py-2 bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-xl text-xs font-bold transition whitespace-nowrap">
-                            👁️ Buka
-                        </a>
-                    </div>
-                </div>
-            @endif
-        </div>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 mb-8 border-b border-slate-200 overflow-x-auto pb-1" role="tablist" aria-label="Bagian detail perjalanan">
-        <button type="button" data-tab="itinerary" id="tabBtn-itinerary" role="tab" aria-selected="true" aria-controls="tabContent-itinerary"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-emerald-700 text-white shadow-xs cursor-pointer">
-            <span>🗓️</span>
-            <span>Jadwal Itinerary</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white font-extrabold">{{ $trip->itineraries->count() }}</span>
-        </button>
-
-        <button type="button" data-tab="expenses" id="tabBtn-expenses" role="tab" aria-selected="false" aria-controls="tabContent-expenses"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 cursor-pointer">
-            <span>💰</span>
-            <span>Expense Tracker</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">{{ $expenses->count() }}</span>
-        </button>
-
-        <button type="button" data-tab="packing" id="tabBtn-packing" role="tab" aria-selected="false" aria-controls="tabContent-packing"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 cursor-pointer">
-            <span>🧳</span>
-            <span>Packing Checklist</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-800 font-extrabold">{{ $packingPercentage }}%</span>
-        </button>
-
-        <button type="button" data-tab="map" id="tabBtn-map" role="tab" aria-selected="false" aria-controls="tabContent-map"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 cursor-pointer">
-            <span>🗺️</span>
-            <span>Peta Rute Perjalanan</span>
-        </button>
-    </div>
-
-    @include('trips.partials.tab-itinerary')
-
-    @include('trips.partials.tab-expenses')
-
-    @include('trips.partials.tab-packing')
-
-    <!-- TAB 4: INTERACTIVE ROUTE MAP -->
-    <div id="tabContent-map" class="tab-content hidden space-y-6">
-        <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-                <div>
-                    <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                        <span>🗺️</span> Peta Rute & Titik Kunjungan Liburan
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Visualisasi rute kegiatan harian dan titik kunjungan di {{ $trip->destinasi }}.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        📍 {{ $trip->itineraries->count() }} Titik Terjadwal
-                    </span>
-                </div>
-            </div>
-
-            <!-- Route Map Canvas -->
-            <div id="routeMap" class="w-full h-[450px] sm:h-[520px] rounded-2xl border border-slate-200 overflow-hidden relative z-0"></div>
-
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 pt-3 border-t border-slate-100">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-700 inline-block"></span>
-                    <span>Destinasi Utama</span>
-                    <span class="w-3 h-3 rounded-full bg-blue-600 inline-block ml-2"></span>
-                    <span>Jadwal Kegiatan (Waypoints)</span>
-                </div>
-        <span class="text-slate-400">Peta ditenagai oleh Leaflet & OpenStreetMap</span>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-@include('trips.partials.modals')
+    <livewire:trip-detail-manager :trip="$trip" />
 @endsection
 
-@include('trips.partials.scripts')
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    let routeMapInstance = null;
+    let routeLayerGroup = null;
+
+    function renderTripRouteMap(payload) {
+        const mapContainer = document.getElementById('routeMap');
+        if (!mapContainer || !payload || typeof L === 'undefined') return;
+
+        const baseLat = Number(payload.baseLat);
+        const baseLng = Number(payload.baseLng);
+        const destinationName = payload.destinationName || '';
+        const waypoints = Array.isArray(payload.waypoints) ? payload.waypoints : [];
+
+        if (!routeMapInstance) {
+            routeMapInstance = L.map('routeMap', {
+                scrollWheelZoom: false
+            }).setView([baseLat, baseLng], 11);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(routeMapInstance);
+
+            routeLayerGroup = L.layerGroup().addTo(routeMapInstance);
+        } else {
+            routeLayerGroup.clearLayers();
+        }
+
+        const bounds = [[baseLat, baseLng]];
+
+        const destIcon = L.divIcon({
+            className: 'dest-pin',
+            html: `<div style="background-color: #047857; color: white; border-radius: 9999px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); border: 3px solid white; font-size: 18px;">📍</div>`,
+            iconSize: [38, 38],
+            iconAnchor: [19, 38],
+            popupAnchor: [0, -38]
+        });
+
+        const destPopup = document.createElement('div');
+        destPopup.style.padding = '4px';
+        destPopup.style.fontFamily = 'inherit';
+        const destLabel = document.createElement('span');
+        destLabel.style.fontSize = '10px';
+        destLabel.style.fontWeight = '800';
+        destLabel.style.color = '#047857';
+        destLabel.style.textTransform = 'uppercase';
+        destLabel.textContent = 'Destinasi Utama';
+        const destTitle = document.createElement('h4');
+        destTitle.style.fontWeight = '800';
+        destTitle.style.fontSize = '14px';
+        destTitle.style.color = '#0f172a';
+        destTitle.style.marginTop = '2px';
+        destTitle.textContent = destinationName;
+        destPopup.appendChild(destLabel);
+        destPopup.appendChild(destTitle);
+
+        L.marker([baseLat, baseLng], { icon: destIcon })
+            .addTo(routeLayerGroup)
+            .bindPopup(destPopup);
+
+        const polylineCoords = [[baseLat, baseLng]];
+
+        waypoints.forEach((wp) => {
+            bounds.push([wp.lat, wp.lng]);
+            polylineCoords.push([wp.lat, wp.lng]);
+
+            const wpIcon = L.divIcon({
+                className: 'wp-pin',
+                html: `<div style="background-color: #2563eb; color: white; border-radius: 9999px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); border: 2px solid white; font-size: 11px; font-weight: 800;">${Number(wp.hari) || 1}</div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 30],
+                popupAnchor: [0, -30]
+            });
+
+            const wpPopup = document.createElement('div');
+            wpPopup.style.padding = '4px';
+            wpPopup.style.fontFamily = 'inherit';
+
+            const wpMeta = document.createElement('span');
+            wpMeta.style.fontSize = '10px';
+            wpMeta.style.fontWeight = '800';
+            wpMeta.style.color = '#2563eb';
+            wpMeta.textContent = `HARI KE-${wp.hari} • ${wp.waktu}`;
+
+            const wpTitle = document.createElement('h4');
+            wpTitle.style.fontWeight = '800';
+            wpTitle.style.fontSize = '13px';
+            wpTitle.style.color = '#0f172a';
+            wpTitle.style.marginTop = '2px';
+            wpTitle.textContent = wp.kegiatan;
+
+            const wpLoc = document.createElement('p');
+            wpLoc.style.fontSize = '11px';
+            wpLoc.style.color = '#64748b';
+            wpLoc.style.marginTop = '2px';
+            wpLoc.textContent = '📍 ' + wp.lokasi;
+
+            wpPopup.appendChild(wpMeta);
+            wpPopup.appendChild(wpTitle);
+            wpPopup.appendChild(wpLoc);
+
+            L.marker([wp.lat, wp.lng], { icon: wpIcon })
+                .addTo(routeLayerGroup)
+                .bindPopup(wpPopup);
+        });
+
+        if (polylineCoords.length > 1) {
+            L.polyline(polylineCoords, {
+                color: '#059669',
+                weight: 4,
+                opacity: 0.8,
+                dashArray: '8, 8',
+                lineJoin: 'round'
+            }).addTo(routeLayerGroup);
+        }
+
+        routeMapInstance.invalidateSize();
+        if (bounds.length > 1) {
+            routeMapInstance.fitBounds(bounds, { padding: [40, 40] });
+        } else {
+            routeMapInstance.setView([baseLat, baseLng], 11);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const mapTab = document.getElementById('tabContent-map');
+        if (mapTab && !mapTab.classList.contains('hidden') && window.__triplyMapPayload) {
+            setTimeout(() => renderTripRouteMap(window.__triplyMapPayload), 150);
+        }
+    });
+
+    document.addEventListener('livewire:init', () => {
+        Livewire.on('trip-map-refresh', ({ payload }) => {
+            window.__triplyMapPayload = payload;
+            setTimeout(() => {
+                const mapTab = document.getElementById('tabContent-map');
+                if (mapTab && !mapTab.classList.contains('hidden')) {
+                    renderTripRouteMap(payload);
+                }
+            }, 150);
+        });
+    });
+
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('#copyShareLinkBtn');
+        if (!btn) return;
+        const input = document.getElementById('shareLinkInput');
+        if (!input) return;
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(input.value);
+            } else {
+                input.select();
+                input.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+            }
+            const originalText = btn.innerText;
+            btn.innerText = '✅ Link Tersalin!';
+            setTimeout(() => {
+                btn.innerText = originalText;
+            }, 2000);
+        } catch (err) {
+            console.error('Copy share link failed:', err);
+        }
+    });
+</script>
+@endpush
