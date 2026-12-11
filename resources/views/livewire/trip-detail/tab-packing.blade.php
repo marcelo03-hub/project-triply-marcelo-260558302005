@@ -4,9 +4,9 @@
         <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
                 <div>
-                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
                         <span>🧳</span> Persiapan Barang Bawaan (Packing)
-                    </h3>
+                    </h2>
                     <p class="text-xs text-slate-500 mt-0.5">Pantau perlengkapan yang sudah masuk ke koper dan tas perjalananmu.</p>
                 </div>
                 <div class="text-right">
@@ -22,9 +22,9 @@
 
         <!-- Add Packing Item Form (Livewire) -->
         <div class="bg-white p-6 md:p-8 rounded-3xl border border-blue-100 shadow-xs">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
                 <span>➕</span> Tambah Barang ke Checklist
-            </h3>
+            </h2>
             <form wire:submit="addPackingItem">
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div class="sm:col-span-2">
@@ -82,7 +82,7 @@
             @if($packingItems->isEmpty())
                 <div class="bg-white p-12 text-center rounded-3xl border border-dashed border-slate-200">
                     <p class="text-4xl mb-3">🧳</p>
-                    <h4 class="text-base font-bold text-slate-800">Daftar Bawaan Masih Kosong</h4>
+                    <h3 class="text-base font-bold text-slate-800">Daftar Bawaan Masih Kosong</h3>
                     <p class="text-slate-400 text-xs mt-1">Tambahkan barang-barang penting menggunakan form di atas agar tidak ada yang tertinggal.</p>
                 </div>
             @else
@@ -94,10 +94,10 @@
                         @if($itemsInCat->isNotEmpty())
                             <div wire:key="pack-cat-{{ $cat }}" class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
                                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                                    <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                                    <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
                                         <span>{{ $catBadgeIcons[$cat] ?? '🏷️' }}</span>
                                         <span>{{ $cat }}</span>
-                                    </h4>
+                                    </h3>
                                     <span class="text-xs text-slate-400 font-semibold">
                                         {{ $itemsInCat->where('is_packed', true)->count() }}/{{ $itemsInCat->count() }} Siap
                                     </span>

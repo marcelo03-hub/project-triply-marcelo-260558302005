@@ -3,10 +3,10 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Destination;
+use App\Services\PublicMediaStorage;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -70,12 +70,11 @@ class DestinationManager extends Component
 
         $destination = Destination::findOrFail($destinationId);
         $nama = $destination->nama;
-
-        if ($destination->gambar && str_starts_with($destination->gambar, 'destinations/')) {
-            Storage::disk('public')->delete($destination->gambar);
-        }
+        $gambar = $destination->gambar;
 
         $destination->delete();
+
+        PublicMediaStorage::deleteIfExists($gambar, 'destinations');
 
         $this->feedbackMessage = 'Destinasi "'.$nama.'" berhasil dihapus dari sistem.';
         unset($this->destinations);

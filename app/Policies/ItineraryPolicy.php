@@ -21,15 +21,15 @@ class ItineraryPolicy
      */
     public function view(User $user, Itinerary $itinerary): bool
     {
-        return $itinerary->trip && $itinerary->trip->user_id === $user->id;
+        return $itinerary->trip !== null && $itinerary->trip->user_id === $user->id;
     }
 
     /**
-     * Determine whether the user can create models.
+     * Determine whether the user can create an itinerary for the given trip.
      */
-    public function create(User $user, ?Trip $trip = null): bool
+    public function create(User $user, Trip $trip): bool
     {
-        return $trip !== null && $trip->user_id === $user->id;
+        return $trip->user_id === $user->id;
     }
 
     /**
@@ -37,7 +37,7 @@ class ItineraryPolicy
      */
     public function update(User $user, Itinerary $itinerary): bool
     {
-        return $itinerary->trip && $itinerary->trip->user_id === $user->id;
+        return $itinerary->trip !== null && $itinerary->trip->user_id === $user->id;
     }
 
     /**
@@ -45,7 +45,7 @@ class ItineraryPolicy
      */
     public function delete(User $user, Itinerary $itinerary): bool
     {
-        return $itinerary->trip && $itinerary->trip->user_id === $user->id;
+        return $itinerary->trip !== null && $itinerary->trip->user_id === $user->id;
     }
 
     /**
@@ -53,7 +53,7 @@ class ItineraryPolicy
      */
     public function restore(User $user, Itinerary $itinerary): bool
     {
-        return $itinerary->trip && $itinerary->trip->user_id === $user->id;
+        return $itinerary->trip !== null && $itinerary->trip->user_id === $user->id;
     }
 
     /**
@@ -61,6 +61,6 @@ class ItineraryPolicy
      */
     public function forceDelete(User $user, Itinerary $itinerary): bool
     {
-        return $itinerary->trip && $itinerary->trip->user_id === $user->id;
+        return $itinerary->trip !== null && $itinerary->trip->user_id === $user->id;
     }
 }

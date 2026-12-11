@@ -13,9 +13,12 @@ class ExpensePolicy
         return $expense->trip !== null && $expense->trip->user_id === $user->id;
     }
 
-    public function create(User $user, ?Trip $trip = null): bool
+    /**
+     * Determine whether the user can create an expense for the given trip.
+     */
+    public function create(User $user, Trip $trip): bool
     {
-        return $trip !== null && $trip->user_id === $user->id;
+        return $trip->user_id === $user->id;
     }
 
     public function update(User $user, Expense $expense): bool

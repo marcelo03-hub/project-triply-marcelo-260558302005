@@ -4,15 +4,26 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
+use App\Services\PublicMediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-class AdminDestinationController extends Controller
+class AdminDestinationController extends Controller implements HasMiddleware
 {
+    /**
+     * Get the middleware that should be assigned to the controller.
+     *
+     * @return list<string>
+     */
+    public static function middleware(): array
+    {
+        return ['auth', 'admin'];
+    }
+
     /**
      * Display a listing of destinations for admin.
      */
@@ -123,11 +134,11 @@ class AdminDestinationController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($destination->gambar && str_starts_with($destination->gambar, 'destinations/')) {
-                Storage::disk('public')->delete($destination->gambar);
-            }
+            PublicMediaStorage::deleteIfExists($destination->gambar, 'destinations');
             $path = $request->file('foto')->store('destinations', 'public');
             $validated['gambar'] = $path;
+        } elseif (! isset($validated['gambar']) || $validated['gambar'] === '') {
+            unset($validated['gambar']);
         }
         unset($validated['foto']);
 
@@ -146,10 +157,10 @@ class AdminDestinationController extends Controller
     public function destroy(Destination $destination): RedirectResponse
     {
         $nama = $destination->nama;
-        if ($destination->gambar && str_starts_with($destination->gambar, 'destinations/')) {
-            Storage::disk('public')->delete($destination->gambar);
-        }
+        $gambar = $destination->gambar;
         $destination->delete();
+
+        PublicMediaStorage::deleteIfExists($gambar, 'destinations');
 
         return redirect()->route('admin.destinations.index')
             ->with('success', 'Destinasi "'.$nama.'" berhasil dihapus dari sistem.');

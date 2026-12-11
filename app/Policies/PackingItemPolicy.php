@@ -13,9 +13,12 @@ class PackingItemPolicy
         return $packingItem->trip !== null && $packingItem->trip->user_id === $user->id;
     }
 
-    public function create(User $user, ?Trip $trip = null): bool
+    /**
+     * Determine whether the user can create a packing item for the given trip.
+     */
+    public function create(User $user, Trip $trip): bool
     {
-        return $trip !== null && $trip->user_id === $user->id;
+        return $trip->user_id === $user->id;
     }
 
     public function update(User $user, PackingItem $packingItem): bool

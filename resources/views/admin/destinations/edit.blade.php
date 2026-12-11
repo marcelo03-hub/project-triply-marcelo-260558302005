@@ -174,9 +174,9 @@
 
         <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
             <div>
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                     <span>🗺️</span> Koordinat Peta Lokasi (Opsional)
-                </h3>
+                </h2>
                 <p class="text-xs text-slate-500 mt-0.5">
                     Perbarui koordinat geografis untuk menampilkan titik lokasi yang akurat di peta Leaflet OpenStreetMap.
                 </p>

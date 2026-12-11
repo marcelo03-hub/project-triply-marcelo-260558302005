@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PublicMediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -38,10 +38,10 @@ class ProfileController extends Controller
         ]);
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && str_starts_with($user->avatar, 'avatars/')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
+            PublicMediaStorage::deleteIfExists($user->avatar, 'avatars');
             $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        } else {
+            unset($validated['avatar']);
         }
 
         $user->update($validated);

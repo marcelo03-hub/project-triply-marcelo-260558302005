@@ -2,13 +2,12 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\Trip;
 use App\Models\User;
+use App\Services\PublicMediaStorage;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -100,16 +99,12 @@ class UserManager extends Component
         $nama = $user->name;
         $avatar = $user->avatar;
 
-        DB::transaction(function () use ($user) {
-            $user->trips()->each(function (Trip $trip): void {
-                $trip->delete();
-            });
+        DB::transaction(function () use ($user): void {
+            $user->trips()->delete();
             $user->delete();
         });
 
-        if ($avatar && str_starts_with($avatar, 'avatars/')) {
-            Storage::disk('public')->delete($avatar);
-        }
+        PublicMediaStorage::deleteIfExists($avatar, 'avatars');
 
         $this->feedbackMessage = 'Akun pengguna "'.$nama.'" beserta data perjalanannya berhasil dihapus.';
         unset($this->users, $this->stats);

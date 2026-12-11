@@ -1,5 +1,5 @@
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 <script>
     // Tab switching logic
     let routeMapInstance = null;
@@ -101,7 +101,7 @@
         destLabel.style.color = '#047857';
         destLabel.style.textTransform = 'uppercase';
         destLabel.textContent = 'Destinasi Utama';
-        const destTitle = document.createElement('h4');
+        const destTitle = document.createElement('h3');
         destTitle.style.fontWeight = '800';
         destTitle.style.fontSize = '14px';
         destTitle.style.color = '#0f172a';
@@ -143,7 +143,7 @@
             wpMeta.style.color = '#2563eb';
             wpMeta.textContent = `HARI KE-${wp.hari} • ${wp.waktu}`;
 
-            const wpTitle = document.createElement('h4');
+            const wpTitle = document.createElement('h3');
             wpTitle.style.fontWeight = '800';
             wpTitle.style.fontSize = '13px';
             wpTitle.style.color = '#0f172a';

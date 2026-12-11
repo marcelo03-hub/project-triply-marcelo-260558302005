@@ -35,9 +35,9 @@
 
         <!-- Expense Category Breakdown Progress -->
         <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
                 <span>📊</span> Rincian Pengeluaran Berdasarkan Kategori
-            </h3>
+            </h2>
 
             @php
                 $catIcons = [
@@ -89,9 +89,9 @@
 
         <!-- Add Expense Form (Livewire) -->
         <div class="bg-white p-6 md:p-8 rounded-3xl border border-emerald-100 shadow-xs">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
                 <span>➕</span> Catat Pengeluaran Baru
-            </h3>
+            </h2>
             <form wire:submit="addExpense" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -155,16 +155,16 @@
         <!-- Expense History Table -->
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <span>🧾</span> Riwayat Pengeluaran
-                </h3>
+                </h2>
                 <span class="text-xs font-bold text-slate-500">{{ $expenses->count() }} Data</span>
             </div>
 
             @if($expenses->isEmpty())
                 <div class="p-12 text-center">
                     <p class="text-4xl mb-3">💸</p>
-                    <h4 class="text-base font-bold text-slate-800">Belum Ada Pengeluaran yang Dicatat</h4>
+                    <h3 class="text-base font-bold text-slate-800">Belum Ada Pengeluaran yang Dicatat</h3>
                     <p class="text-slate-400 text-xs mt-1">Gunakan form di atas untuk mencatat pengeluaran harian selama perjalanan.</p>
                 </div>
             @else

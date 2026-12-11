@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PublicMediaStorage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -160,7 +161,9 @@ class Destination extends Model
         }
 
         if (str_starts_with($this->gambar, 'destinations/')) {
-            return asset('storage/'.$this->gambar);
+            return PublicMediaStorage::isSafePath($this->gambar, 'destinations')
+                ? asset('storage/'.$this->gambar)
+                : asset('images/lombok.jpg');
         }
 
         return asset($this->gambar);

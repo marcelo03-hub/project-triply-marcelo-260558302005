@@ -3,17 +3,27 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Trip;
 use App\Models\User;
+use App\Services\PublicMediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
-class AdminUserController extends Controller
+class AdminUserController extends Controller implements HasMiddleware
 {
+    /**
+     * Get the middleware that should be assigned to the controller.
+     *
+     * @return list<string>
+     */
+    public static function middleware(): array
+    {
+        return ['auth', 'admin'];
+    }
+
     /**
      * Display a listing of registered users.
      */
@@ -84,16 +94,12 @@ class AdminUserController extends Controller
         $nama = $user->name;
         $avatar = $user->avatar;
 
-        DB::transaction(function () use ($user) {
-            $user->trips()->each(function (Trip $trip): void {
-                $trip->delete();
-            });
+        DB::transaction(function () use ($user): void {
+            $user->trips()->delete();
             $user->delete();
         });
 
-        if ($avatar && str_starts_with($avatar, 'avatars/')) {
-            Storage::disk('public')->delete($avatar);
-        }
+        PublicMediaStorage::deleteIfExists($avatar, 'avatars');
 
         return back()->with('success', 'Akun pengguna "'.$nama.'" beserta data perjalanannya berhasil dihapus.');
     }

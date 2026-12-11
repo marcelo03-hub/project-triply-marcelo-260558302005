@@ -330,7 +330,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div class="flex items-center gap-2">
                     <span class="text-xl">💡</span>
-                    <h4 class="font-extrabold text-slate-900 text-base">Tips Pintar dari Asisten AI Triply</h4>
+                    <h3 class="font-extrabold text-slate-900 text-base">Tips Pintar dari Asisten AI Triply</h3>
                 </div>
                 <button type="button" id="copyTipsBtn"
                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs transition cursor-pointer">
