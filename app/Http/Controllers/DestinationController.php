@@ -67,6 +67,10 @@ class DestinationController extends Controller
             ->limit(3)
             ->get();
 
-        return view('destinations.show', compact('destination', 'relatedDestinations'));
+        $isFavorited = Auth::check()
+            ? $destination->isFavoritedBy(Auth::user())
+            : false;
+
+        return view('destinations.show', compact('destination', 'relatedDestinations', 'isFavorited'));
     }
 }

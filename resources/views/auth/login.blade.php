@@ -50,7 +50,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('login') }}" method="POST" class="space-y-5" onsubmit="handleFormSubmit(this)">
+            <form action="{{ route('login') }}" method="POST" class="space-y-5" data-loading-submit>
                 @csrf
 
                 <!-- Email Input -->
@@ -137,13 +137,15 @@
 
 @push('scripts')
 <script>
-    const fillDemoBtn = document.getElementById('fillDemoBtn');
-    if (fillDemoBtn) {
-        fillDemoBtn.addEventListener('click', () => {
-            document.getElementById('email').value = 'traveler@triply.id';
-            document.getElementById('password').value = 'password123';
-        });
-    }
+    @if (app()->environment('local') && config('app.show_demo_credentials'))
+        const fillDemoBtn = document.getElementById('fillDemoBtn');
+        if (fillDemoBtn) {
+            fillDemoBtn.addEventListener('click', () => {
+                document.getElementById('email').value = 'traveler@triply.id';
+                document.getElementById('password').value = 'password123';
+            });
+        }
+    @endif
 
     const togglePasswordBtn = document.getElementById('togglePasswordBtn');
     if (togglePasswordBtn) {

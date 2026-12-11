@@ -131,7 +131,7 @@
                             </span>
 
                             <!-- Rating Badge -->
-                            <span class="absolute top-3 right-14 bg-white/95 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-full shadow-xs">
+                            <span class="absolute top-3 right-16 bg-white/95 text-slate-900 text-xs font-bold px-2.5 py-1.5 rounded-full shadow-xs">
                                 ⭐ {{ $dest->rating }}
                             </span>
 
@@ -142,18 +142,19 @@
                                     @csrf
                                     <button type="submit"
                                             aria-label="{{ $isFav ? 'Hapus ' . $dest->nama . ' dari favorit' : 'Simpan ' . $dest->nama . ' ke favorit' }}"
-                                            class="w-7 h-7 rounded-full bg-white/95 shadow-md flex items-center justify-center hover:scale-110 transition {{ $isFav ? 'text-red-500' : 'text-slate-400 hover:text-red-500' }}"
+                                            class="w-10 h-10 rounded-full bg-white/95 shadow-md flex items-center justify-center hover:scale-105 transition cursor-pointer {{ $isFav ? 'text-red-500' : 'text-slate-400 hover:text-red-500' }}"
                                             title="{{ $isFav ? 'Hapus dari favorit' : 'Simpan ke favorit' }}">
-                                        <svg class="w-4 h-4 {{ $isFav ? 'fill-current text-red-500' : 'stroke-current fill-none' }}" viewBox="0 0 24 24" stroke-width="2">
+                                        <svg class="w-5 h-5 {{ $isFav ? 'fill-current text-red-500' : 'stroke-current fill-none' }}" viewBox="0 0 24 24" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                         </svg>
                                     </button>
                                 </form>
                             @else
                                 <a href="{{ route('login') }}" 
-                                   class="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/95 text-slate-400 hover:text-red-500 shadow-md flex items-center justify-center hover:scale-110 transition"
+                                   aria-label="Masuk untuk menyimpan {{ $dest->nama }} ke favorit"
+                                   class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-white/95 text-slate-400 hover:text-red-500 shadow-md flex items-center justify-center hover:scale-105 transition"
                                    title="Masuk untuk menyimpan favorit">
-                                    <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2">
+                                    <svg class="w-5 h-5 stroke-current fill-none" viewBox="0 0 24 24" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                     </svg>
                                 </a>

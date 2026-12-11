@@ -109,13 +109,14 @@
                     <label for="aiTipe" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                         Gaya / Tipe Liburan <span class="text-red-500">*</span>
                     </label>
+                    @php $defaultTipe = $restoredDraft['tipe_key'] ?? 'santai'; @endphp
                     <select id="aiTipe" name="tipe_liburan" class="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
-                        <option value="santai" selected>🌴 Santai & Healing</option>
-                        <option value="petualang">⛰️ Petualang & Outdoor</option>
-                        <option value="kuliner">🍜 Kuliner & Hunting Makanan</option>
-                        <option value="keluarga">👨‍👩‍👧‍👦 Keluarga & Ramah Anak</option>
-                        <option value="hemat">🎒 Backpacker Hemat</option>
-                        <option value="mewah">💎 Liburan Mewah & Nyaman</option>
+                        <option value="santai" {{ $defaultTipe === 'santai' ? 'selected' : '' }}>🌴 Santai & Healing</option>
+                        <option value="petualang" {{ $defaultTipe === 'petualang' ? 'selected' : '' }}>⛰️ Petualang & Outdoor</option>
+                        <option value="kuliner" {{ $defaultTipe === 'kuliner' ? 'selected' : '' }}>🍜 Kuliner & Hunting Makanan</option>
+                        <option value="keluarga" {{ $defaultTipe === 'keluarga' ? 'selected' : '' }}>👨‍👩‍👧‍👦 Keluarga & Ramah Anak</option>
+                        <option value="hemat" {{ $defaultTipe === 'hemat' ? 'selected' : '' }}>🎒 Backpacker Hemat</option>
+                        <option value="mewah" {{ $defaultTipe === 'mewah' ? 'selected' : '' }}>💎 Liburan Mewah & Nyaman</option>
                     </select>
                 </div>
 
@@ -128,7 +129,7 @@
                         <span class="absolute inset-y-0 left-0 flex items-center pl-4 font-bold text-slate-400 text-sm pointer-events-none">
                             Rp
                         </span>
-                        <input type="number" id="aiAnggaran" name="anggaran" min="0" step="100000"
+                        <input type="number" id="aiAnggaran" name="anggaran" min="0" step="1"
                                value="{{ $restoredDraft['rekomendasi_total_anggaran'] ?? ($selectedTrip ? (int)$selectedTrip->anggaran : '') }}"
                                placeholder="Contoh: 5000000"
                                class="w-full border border-slate-200 rounded-2xl pl-12 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
@@ -211,6 +212,7 @@
                         <input type="hidden" name="itineraries_json" id="saveTripItinerariesJson">
                         @guest
                             <input type="hidden" name="jumlah_orang" id="saveTripJumlahOrang">
+                            <input type="hidden" name="tipe_key" id="saveTripTipeKey">
                             <input type="hidden" name="tipe_liburan_label" id="saveTripTipeLabel">
                             <input type="hidden" name="ringkasan_ai" id="saveTripRingkasan">
                             <input type="hidden" name="tips_json" id="saveTripTipsJson">
@@ -444,6 +446,8 @@
 
             const paxEl = document.getElementById('saveTripJumlahOrang');
             if (paxEl) paxEl.value = data.jumlah_orang || 1;
+            const tipeKeyEl = document.getElementById('saveTripTipeKey');
+            if (tipeKeyEl) tipeKeyEl.value = data.tipe_key || 'santai';
             const labelEl = document.getElementById('saveTripTipeLabel');
             if (labelEl) labelEl.value = data.tipe_liburan || '';
             const sumEl = document.getElementById('saveTripRingkasan');

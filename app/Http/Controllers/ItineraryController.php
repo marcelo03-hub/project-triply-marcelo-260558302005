@@ -27,6 +27,8 @@ class ItineraryController extends Controller
             'lokasi' => ['nullable', 'string', 'max:255'],
             'catatan' => ['nullable', 'string', 'max:1000'],
             'estimasi_biaya' => ['nullable', 'numeric', 'min:0'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ], [
             'hari_ke.max' => "Hari kegiatan tidak boleh melebihi durasi trip ({$durationDays} hari).",
         ]);
@@ -57,6 +59,8 @@ class ItineraryController extends Controller
             'lokasi' => ['nullable', 'string', 'max:255'],
             'catatan' => ['nullable', 'string', 'max:1000'],
             'estimasi_biaya' => ['nullable', 'numeric', 'min:0'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'status' => ['required', 'in:pending,completed'],
         ], [
             'hari_ke.max' => "Hari kegiatan tidak boleh melebihi durasi trip ({$durationDays} hari).",

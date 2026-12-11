@@ -140,7 +140,14 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-12 text-slate-400">
-                                Belum ada data destinasi. Klik "+ Tambah Destinasi" untuk menambahkan.
+                                @if(request('q') || request('wilayah'))
+                                    <p class="mb-3">Tidak ada destinasi yang sesuai dengan filter pencarian.</p>
+                                    <a href="{{ route('admin.destinations.index') }}" class="inline-block px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition">
+                                        Reset Filter
+                                    </a>
+                                @else
+                                    Belum ada data destinasi. Klik "+ Tambah Destinasi" untuk menambahkan.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

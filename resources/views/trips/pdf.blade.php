@@ -204,7 +204,7 @@
         @endphp
         <div class="day-box">
             <div class="day-header">
-                Hari ke-{{ $d }} — {{ $currentDate->isoFormat('dddd, D MMMM Y') }} ({{ $dayItems->count() }} Kegiatan)
+                Hari ke-{{ $d }} — {{ $currentDate->locale('id')->isoFormat('dddd, D MMMM Y') }} ({{ $dayItems->count() }} Kegiatan)
             </div>
 
             @if($dayItems->isEmpty())

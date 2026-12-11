@@ -32,7 +32,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('password.update') }}" method="POST" class="space-y-5" onsubmit="handleFormSubmit(this)">
+            <form action="{{ route('password.update') }}" method="POST" class="space-y-5" data-loading-submit>
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
 

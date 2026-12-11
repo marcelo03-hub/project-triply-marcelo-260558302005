@@ -106,20 +106,35 @@ class AiTripController extends Controller
 
         [$validated, $normalizedDays, $durationDays] = $this->validateTripPayload($request);
 
+        $meta = $request->validate([
+            'jumlah_orang' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'tipe_key' => ['nullable', 'string', 'in:santai,petualang,keluarga,hemat,mewah,kuliner'],
+            'tipe_liburan_label' => ['nullable', 'string', 'max:120'],
+            'ringkasan_ai' => ['nullable', 'string', 'max:1000'],
+            'tips_json' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $decodedTips = json_decode((string) ($meta['tips_json'] ?? '[]'), true);
+        $safeTips = is_array($decodedTips)
+            ? array_values(array_slice(array_filter(array_map(
+                fn ($tip) => is_scalar($tip) ? mb_substr(trim((string) $tip), 0, 500) : '',
+                $decodedTips
+            )), 0, 20))
+            : [];
+
         $draftPlan = [
             'destinasi' => $validated['destinasi'],
             'durasi_hari' => $durationDays,
             'tanggal_mulai' => $validated['tanggal_mulai'],
             'tanggal_selesai' => $validated['tanggal_selesai'],
-            'jumlah_orang' => (int) ($request->input('jumlah_orang', 1)),
-            'tipe_liburan' => (string) ($request->input('tipe_liburan_label', 'Rencana AI')),
-            'ringkasan_ai' => (string) ($request->input('ringkasan_ai', 'Draft rencana perjalanan AI Anda siap disimpan.')),
+            'jumlah_orang' => (int) ($meta['jumlah_orang'] ?? 1),
+            'tipe_key' => $meta['tipe_key'] ?? 'santai',
+            'tipe_liburan' => trim((string) ($meta['tipe_liburan_label'] ?? 'Rencana AI')) ?: 'Rencana AI',
+            'ringkasan_ai' => trim((string) ($meta['ringkasan_ai'] ?? 'Draft rencana perjalanan AI Anda siap disimpan.')) ?: 'Draft rencana perjalanan AI Anda siap disimpan.',
             'estimasi_total_kegiatan' => collect($normalizedDays)->sum('total_estimasi'),
             'rekomendasi_total_anggaran' => (float) $validated['anggaran'],
             'days' => $normalizedDays,
-            'tips' => is_array(json_decode((string) $request->input('tips_json', '[]'), true))
-                ? array_values(array_filter(array_map('strval', json_decode((string) $request->input('tips_json', '[]'), true))))
-                : [],
+            'tips' => $safeTips,
             'matched_destination' => null,
             'nama_perjalanan' => $validated['nama_perjalanan'],
             'catatan' => $validated['catatan'] ?? null,

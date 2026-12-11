@@ -97,9 +97,8 @@
                         <tr class="hover:bg-slate-50/50 transition">
                             <td class="py-4 px-6 font-bold text-slate-900">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs">
-                                        {{ strtoupper(substr($user->name, 0, 1)) }}
-                                    </div>
+                                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" loading="lazy"
+                                         class="w-8 h-8 rounded-full object-cover border border-emerald-200 bg-emerald-50 shrink-0">
                                     <div>
                                         <span>{{ $user->name }}</span>
                                         @if(auth()->id() === $user->id)
@@ -157,7 +156,12 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-12 text-slate-400">
-                                Tidak ada akun pengguna yang sesuai dengan filter.
+                                <p class="mb-3">Tidak ada akun pengguna yang sesuai dengan filter.</p>
+                                @if(request('q') || request('role'))
+                                    <a href="{{ route('admin.users.index') }}" class="inline-block px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition">
+                                        Reset Filter
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @endforelse

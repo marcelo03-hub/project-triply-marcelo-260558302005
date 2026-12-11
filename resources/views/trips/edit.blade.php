@@ -27,7 +27,7 @@
         </div>
     @endif
 
-    <form action="{{ route('trips.update', $trip) }}" method="POST" onsubmit="handleFormSubmit(this)"
+    <form action="{{ route('trips.update', $trip) }}" method="POST" data-loading-submit
           class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-8 md:p-10 space-y-6">
         @csrf
         @method('PUT')
@@ -95,7 +95,7 @@
                 <label class="block text-sm font-bold text-slate-900 mb-2">
                     Tanggal Mulai / Berangkat <span class="text-red-500">*</span>
                 </label>
-                <input type="date" name="tanggal_mulai" 
+                <input type="date" id="tanggal_mulai" name="tanggal_mulai" 
                        value="{{ old('tanggal_mulai', \Carbon\Carbon::parse($trip->tanggal_mulai)->format('Y-m-d')) }}"
                        class="w-full border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm @error('tanggal_mulai') border-red-500 @enderror"
                        required>
@@ -108,7 +108,7 @@
                 <label class="block text-sm font-bold text-slate-900 mb-2">
                     Tanggal Selesai / Pulang <span class="text-red-500">*</span>
                 </label>
-                <input type="date" name="tanggal_selesai" 
+                <input type="date" id="tanggal_selesai" name="tanggal_selesai" 
                        value="{{ old('tanggal_selesai', \Carbon\Carbon::parse($trip->tanggal_selesai)->format('Y-m-d')) }}"
                        class="w-full border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm @error('tanggal_selesai') border-red-500 @enderror"
                        required>
@@ -127,7 +127,7 @@
                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 font-bold text-slate-400 text-sm pointer-events-none">
                     Rp
                 </span>
-                <input type="number" name="anggaran" min="0" step="100000"
+                <input type="number" id="anggaranInput" name="anggaran" min="0" step="1"
                        value="{{ old('anggaran', (int) $trip->anggaran) }}"
                        class="w-full border border-slate-300 rounded-xl pl-12 pr-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm @error('anggaran') border-red-500 @enderror"
                        required>
@@ -172,5 +172,17 @@
             document.getElementById('destinasiInput').value = btn.dataset.quickDest || '';
         });
     });
+    const startInput = document.getElementById('tanggal_mulai');
+    const endInput = document.getElementById('tanggal_selesai');
+    if (startInput && endInput) {
+        const syncEndMin = () => {
+            endInput.min = startInput.value;
+            if (endInput.value && startInput.value && endInput.value < startInput.value) {
+                endInput.value = startInput.value;
+            }
+        };
+        startInput.addEventListener('change', syncEndMin);
+        syncEndMin();
+    }
 </script>
 @endpush

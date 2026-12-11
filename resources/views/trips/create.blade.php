@@ -27,7 +27,7 @@
         </div>
     @endif
 
-    <form action="{{ route('trips.store') }}" method="POST" onsubmit="handleFormSubmit(this)"
+    <form action="{{ route('trips.store') }}" method="POST" data-loading-submit
           class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-8 md:p-10 space-y-6">
         @csrf
 
@@ -145,7 +145,7 @@
                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 font-bold text-slate-400 text-sm pointer-events-none">
                     Rp
                 </span>
-                <input type="number" name="anggaran" min="0" step="100000"
+                <input type="number" id="anggaranInput" name="anggaran" min="0" step="1"
                        value="{{ old('anggaran', request('anggaran', 5000000)) }}"
                        placeholder="Contoh: 7500000"
                        class="w-full border border-slate-300 rounded-xl pl-12 pr-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm @error('anggaran') border-red-500 @enderror"
@@ -200,5 +200,17 @@
             }
         });
     });
+    const startInput = document.getElementById('tanggal_mulai');
+    const endInput = document.getElementById('tanggal_selesai');
+    if (startInput && endInput) {
+        const syncEndMin = () => {
+            endInput.min = startInput.value;
+            if (endInput.value && startInput.value && endInput.value < startInput.value) {
+                endInput.value = startInput.value;
+            }
+        };
+        startInput.addEventListener('change', syncEndMin);
+        syncEndMin();
+    }
 </script>
 @endpush

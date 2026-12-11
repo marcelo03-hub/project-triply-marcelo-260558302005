@@ -18,7 +18,8 @@ class AuthTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Selamat Datang di Triply');
         $response->assertSee('Kata Sandi');
-        $response->assertSee('traveler@triply.id');
+        $response->assertDontSee('traveler@triply.id');
+        $response->assertDontSee('password123');
     }
 
     public function test_user_can_login_with_valid_credentials(): void

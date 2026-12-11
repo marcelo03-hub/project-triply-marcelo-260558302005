@@ -17,7 +17,7 @@ class ProfileController extends Controller
      */
     public function edit(): View
     {
-        $user = Auth::user();
+        $user = Auth::user()->loadCount(['trips', 'favorites']);
 
         return view('profile.edit', compact('user'));
     }

@@ -72,6 +72,10 @@ class Trip extends Model
      */
     public function totalItineraryCost(): float
     {
+        if ($this->relationLoaded('itineraries')) {
+            return (float) $this->itineraries->sum('estimasi_biaya');
+        }
+
         return (float) $this->itineraries()->sum('estimasi_biaya');
     }
 
@@ -80,6 +84,10 @@ class Trip extends Model
      */
     public function totalActualExpense(): float
     {
+        if ($this->relationLoaded('expenses')) {
+            return (float) $this->expenses->sum('nominal');
+        }
+
         return (float) $this->expenses()->sum('nominal');
     }
 

@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
@@ -36,10 +38,14 @@ class AdminUserController extends Controller
 
         $users = $query->latest()->paginate(15)->withQueryString();
 
+        $aggregates = User::selectRaw(
+            'COUNT(*) as total, SUM(CASE WHEN is_admin = 1 THEN 1 ELSE 0 END) as admins, SUM(CASE WHEN is_admin = 0 THEN 1 ELSE 0 END) as travelers'
+        )->first();
+
         $stats = [
-            'total' => User::count(),
-            'admins' => User::where('is_admin', true)->count(),
-            'travelers' => User::where('is_admin', false)->count(),
+            'total' => (int) ($aggregates->total ?? 0),
+            'admins' => (int) ($aggregates->admins ?? 0),
+            'travelers' => (int) ($aggregates->travelers ?? 0),
         ];
 
         return view('admin.users.index', compact('users', 'stats'));
@@ -72,7 +78,16 @@ class AdminUserController extends Controller
         }
 
         $nama = $user->name;
-        $user->delete();
+        $avatar = $user->avatar;
+
+        DB::transaction(function () use ($user) {
+            $user->trips()->delete();
+            $user->delete();
+        });
+
+        if ($avatar && str_starts_with($avatar, 'avatars/')) {
+            Storage::disk('public')->delete($avatar);
+        }
 
         return back()->with('success', 'Akun pengguna "'.$nama.'" beserta data perjalanannya berhasil dihapus.');
     }

@@ -93,7 +93,7 @@
 
                             if ($now->lt($start)) {
                                 $diff = (int) $now->diffInDays($start);
-                                $countdown = $diff === 0 ? "Mulai Besok!" : "Kurang $diff hari lagi";
+                                $countdown = $diff === 1 ? 'Mulai Besok!' : "Kurang {$diff} hari lagi";
                                 $badgeClass = "bg-orange-100 text-orange-800 border-orange-200";
                                 $statusLabel = "Akan Datang";
                             } elseif ($now->gt($end)) {
@@ -128,10 +128,12 @@
                                                 {{ $trip->nama_perjalanan }}
                                             </a>
                                         </h3>
-                                        <p class="text-sm text-slate-500 mt-0.5 flex items-center gap-2">
+                                        <p class="text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                                             <span>📍 {{ $trip->destinasi }}</span>
                                             <span>•</span>
                                             <span>{{ $start->format('d M Y') }} s/d {{ $end->format('d M Y') }} ({{ $days }} Hari)</span>
+                                            <span>•</span>
+                                            <span class="font-semibold text-emerald-700">📋 {{ $trip->itineraries->count() }} Kegiatan</span>
                                         </p>
                                     </div>
                                 </div>

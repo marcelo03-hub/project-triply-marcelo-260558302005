@@ -14,35 +14,38 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // Admin user
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@triply.id'],
             [
                 'name' => 'Administrator Triply',
                 'password' => Hash::make('password123'),
-                'is_admin' => true,
                 'email_verified_at' => now(),
             ]
         );
+        $admin->is_admin = true;
+        $admin->save();
 
         // Regular demo users
-        User::updateOrCreate(
+        $traveler = User::updateOrCreate(
             ['email' => 'traveler@triply.id'],
             [
                 'name' => 'Budi Petualang',
                 'password' => Hash::make('password123'),
-                'is_admin' => false,
                 'email_verified_at' => now(),
             ]
         );
+        $traveler->is_admin = false;
+        $traveler->save();
 
-        User::updateOrCreate(
+        $demo = User::updateOrCreate(
             ['email' => 'demo@triply.id'],
             [
                 'name' => 'Siti Traveler',
                 'password' => Hash::make('password'),
-                'is_admin' => false,
                 'email_verified_at' => now(),
             ]
         );
+        $demo->is_admin = false;
+        $demo->save();
     }
 }

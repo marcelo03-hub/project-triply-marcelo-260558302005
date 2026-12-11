@@ -53,11 +53,11 @@
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-400">Total Perjalanan:</span>
-                        <span class="font-semibold text-emerald-700">{{ $user->trips()->count() }} Trip</span>
+                        <span class="font-semibold text-emerald-700">{{ $user->trips_count ?? $user->trips()->count() }} Trip</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-400">Destinasi Favorit:</span>
-                        <span class="font-semibold text-emerald-700">{{ $user->favorites()->count() }} Tempat</span>
+                        <span class="font-semibold text-emerald-700">{{ $user->favorites_count ?? $user->favorites()->count() }} Tempat</span>
                     </div>
                 </div>
             </div>

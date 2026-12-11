@@ -38,7 +38,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('password.email') }}" method="POST" class="space-y-5" onsubmit="handleFormSubmit(this)">
+            <form action="{{ route('password.email') }}" method="POST" class="space-y-5" data-loading-submit>
                 @csrf
 
                 <div>

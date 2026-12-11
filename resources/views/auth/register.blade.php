@@ -32,7 +32,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('register') }}" method="POST" class="space-y-5">
+            <form action="{{ route('register') }}" method="POST" class="space-y-5" data-loading-submit>
                 @csrf
 
                 <!-- Name Input -->
@@ -111,9 +111,9 @@
 
                 <!-- Submit Button -->
                 <button type="submit" 
-                        class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition transform active:scale-95 text-sm flex items-center justify-center gap-2">
-                    <span>Daftar Akun Baru</span>
-                    <span>→</span>
+                        class="submit-btn w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition transform active:scale-95 text-sm flex items-center justify-center gap-2">
+                    <span class="btn-spinner hidden animate-spin">⏳</span>
+                    <span class="btn-text">Daftar Akun Baru →</span>
                 </button>
             </form>
 

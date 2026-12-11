@@ -117,7 +117,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('trips.index')
+        return redirect()->intended(route('trips.index'))
             ->with('success', 'Akun berhasil dibuat! Selamat datang di Triply, '.$user->name.'!');
     }
 

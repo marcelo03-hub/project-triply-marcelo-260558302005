@@ -14,56 +14,57 @@
 <body class="bg-[#F8FAF9] text-slate-800 min-h-screen flex flex-col antialiased">
 
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs">
-        <nav class="max-w-7xl mx-auto flex items-center justify-between px-6 md:px-12 py-4">
-            <a href="{{ route('home') }}" class="text-2xl font-extrabold text-emerald-700 tracking-tight flex items-center gap-1 group">
+        <nav class="max-w-7xl mx-auto flex items-center justify-between gap-3 px-4 md:px-6 lg:px-12 py-4">
+            <a href="{{ route('home') }}" class="text-2xl font-extrabold text-emerald-700 tracking-tight flex items-center gap-1 group shrink-0">
                 <span class="text-3xl transition-transform group-hover:rotate-12">🧭</span>
                 <span>Triply<span class="text-orange-500">.</span></span>
             </a>
 
             <!-- Desktop Menu Links -->
-            <div class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+            <div class="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm font-semibold text-slate-600">
                 <a href="{{ route('home') }}" 
-                   class="transition py-1 {{ request()->routeIs('home') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
+                   class="transition py-1 whitespace-nowrap {{ request()->routeIs('home') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
                    Beranda
                 </a>
                 <a href="{{ route('destinasi') }}" 
-                   class="transition py-1 {{ request()->routeIs('destinasi') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
+                   class="transition py-1 whitespace-nowrap {{ request()->routeIs('destinasi') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
                    🏕️ Destinasi
                 </a>
                 <a href="{{ route('jadwal') }}" 
-                   class="transition py-1 {{ request()->routeIs('jadwal') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
+                   class="transition py-1 whitespace-nowrap {{ request()->routeIs('jadwal') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
                    🗓️ Jadwal
                 </a>
                 <a href="{{ route('anggaran') }}" 
-                   class="transition py-1 {{ request()->routeIs('anggaran') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
+                   class="transition py-1 whitespace-nowrap {{ request()->routeIs('anggaran') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
                    💰 Anggaran
                 </a>
                 <a href="{{ route('ai.index') }}" 
-                   class="transition py-1 {{ request()->routeIs('ai.*') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
+                   class="transition py-1 whitespace-nowrap {{ request()->routeIs('ai.*') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
                    ✨ Asisten AI
                 </a>
                 <a href="{{ route('trips.index') }}" 
-                   class="transition py-1 {{ request()->routeIs('trips.*') && !request()->routeIs('trips.create*') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
+                   class="transition py-1 whitespace-nowrap {{ request()->routeIs('trips.*') && !request()->routeIs('trips.create*') ? 'text-emerald-700 font-bold border-b-2 border-emerald-600' : 'hover:text-emerald-700' }}">
                    Perjalanan Saya
                 </a>
                 @auth
                     @if(Auth::user()->is_admin)
                         <a href="{{ route('admin.destinations.index') }}" 
-                           class="transition py-1 {{ request()->routeIs('admin.*') ? 'text-purple-700 font-bold border-b-2 border-purple-600' : 'text-purple-600 hover:text-purple-800' }}">
-                           🛡️ Admin Panel
+                           class="transition py-1 whitespace-nowrap {{ request()->routeIs('admin.*') ? 'text-purple-700 font-bold border-b-2 border-purple-600' : 'text-purple-600 hover:text-purple-800' }}">
+                           🛡️ Admin
                         </a>
                     @endif
                 @endauth
             </div>
 
             <!-- Desktop Auth & Action Buttons -->
-            <div class="hidden md:flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
                 <a href="{{ route('trips.create') }}"
-                   class="inline-flex items-center gap-1.5 bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-semibold hover:bg-emerald-800 shadow-xs hover:shadow transition transform active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="inline-flex items-center gap-1.5 bg-emerald-700 text-white px-3 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold hover:bg-emerald-800 shadow-xs hover:shadow transition transform active:scale-95 whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                     </svg>
-                    <span>Rencana Baru</span>
+                    <span class="hidden xl:inline">Rencana Baru</span>
+                    <span class="xl:hidden">Baru</span>
                 </a>
 
                 @guest
@@ -115,7 +116,7 @@
         <div id="mobileMenu" class="hidden md:hidden px-6 pt-2 pb-5 border-t border-slate-100 bg-white">
             <div class="flex flex-col gap-2.5 text-sm font-medium text-slate-700">
                 <a href="{{ route('home') }}" class="py-2 px-3 rounded-lg hover:bg-emerald-50 {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-700 font-bold' : '' }}">Beranda</a>
-                <a href="{{ route('destinasi') }}" class="py-2 px-3 rounded-lg hover:bg-emerald-50 {{ request()->routeIs('destinasi') ? 'bg-emerald-50 text-emerald-700 font-bold' : '' }}">🏕️ Destinasi Favorit</a>
+                <a href="{{ route('destinasi') }}" class="py-2 px-3 rounded-lg hover:bg-emerald-50 {{ request()->routeIs('destinasi') ? 'bg-emerald-50 text-emerald-700 font-bold' : '' }}">🏕️ Katalog Destinasi</a>
                 <a href="{{ route('jadwal') }}" class="py-2 px-3 rounded-lg hover:bg-emerald-50 {{ request()->routeIs('jadwal') ? 'bg-emerald-50 text-emerald-700 font-bold' : '' }}">🗓️ Jadwal Perjalanan</a>
                 <a href="{{ route('anggaran') }}" class="py-2 px-3 rounded-lg hover:bg-emerald-50 {{ request()->routeIs('anggaran') ? 'bg-emerald-50 text-emerald-700 font-bold' : '' }}">💰 Anggaran Perjalanan</a>
                 <a href="{{ route('ai.index') }}" class="py-2 px-3 rounded-lg hover:bg-emerald-50 {{ request()->routeIs('ai.*') ? 'bg-emerald-50 text-emerald-700 font-bold' : '' }}">✨ Asisten AI</a>
@@ -180,14 +181,14 @@
                     </span>
                     <span>{{ session('success') }}</span>
                 </div>
-                <button onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold text-lg">&times;</button>
+                <button type="button" data-dismiss-alert aria-label="Tutup notifikasi" class="text-emerald-700 hover:text-emerald-900 font-bold text-lg px-1 cursor-pointer">&times;</button>
             </div>
         </div>
     @endif
 
     @if (session('error'))
         <div class="max-w-7xl mx-auto w-full px-6 md:px-12 mt-4">
-            <div class="bg-red-50 border border-red-200 text-red-900 px-5 py-4 rounded-2xl text-sm font-medium flex items-center justify-between shadow-xs">
+            <div class="bg-red-50 border border-red-200 text-red-900 px-5 py-4 rounded-2xl text-sm font-medium flex items-center justify-between shadow-xs" role="alert">
                 <div class="flex items-center gap-3">
                     <span class="p-1 bg-red-200 text-red-800 rounded-lg">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -196,7 +197,7 @@
                     </span>
                     <span>{{ session('error') }}</span>
                 </div>
-                <button onclick="this.parentElement.remove()" class="text-red-700 hover:text-red-900 font-bold text-lg">&times;</button>
+                <button type="button" data-dismiss-alert aria-label="Tutup notifikasi error" class="text-red-700 hover:text-red-900 font-bold text-lg px-1 cursor-pointer">&times;</button>
             </div>
         </div>
     @endif
@@ -241,13 +242,25 @@
             });
         }
 
-        // Global delegated confirmation handler for data-confirm forms
+        // Global delegated dismiss handler for flash alerts
+        document.addEventListener('click', function(e) {
+            const dismissBtn = e.target.closest('[data-dismiss-alert]');
+            if (dismissBtn && dismissBtn.parentElement) {
+                dismissBtn.parentElement.remove();
+            }
+        });
+
+        // Global delegated confirmation & loading handler for forms
         document.addEventListener('submit', function(e) {
             const form = e.target;
             if (form && form.dataset && form.dataset.confirm) {
                 if (!confirm(form.dataset.confirm)) {
                     e.preventDefault();
+                    return;
                 }
+            }
+            if (form && form.hasAttribute && form.hasAttribute('data-loading-submit')) {
+                handleFormSubmit(form);
             }
         });
 

@@ -11,7 +11,7 @@
                 <span>💰</span> FITUR ANGGARAN PERJALANAN
             </div>
             <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
-                Kalkulator & Pelacak Anggaran
+                Kalkulator Anggaran & Pelacak Biaya
             </h1>
             <p class="text-slate-600 text-base md:text-lg mt-2 max-w-2xl leading-relaxed">
                 Kendalikan pengeluaran liburanmu baik untuk wisata <strong>Domestik</strong> maupun <strong>Mancanegara (Luar Negeri)</strong>.
@@ -103,38 +103,38 @@
                     
                     <p class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">🇮🇩 Domestik (Indonesia):</p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-                        <button type="button" onclick="setCalcDest('Bali', 750000, this)" class="dest-calc-btn active p-2.5 rounded-xl border text-center transition border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-xs">
+                        <button type="button" data-calc-dest="Bali" data-calc-cost="750000" class="dest-calc-btn active p-2.5 rounded-xl border text-center transition border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-xs cursor-pointer">
                             🏝️ Bali
                         </button>
-                        <button type="button" onclick="setCalcDest('Yogyakarta', 450000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Yogyakarta" data-calc-cost="450000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🏛️ Yogyakarta
                         </button>
-                        <button type="button" onclick="setCalcDest('Bandung', 400000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Bandung" data-calc-cost="400000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🍃 Bandung
                         </button>
-                        <button type="button" onclick="setCalcDest('Lombok', 700000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Lombok" data-calc-cost="700000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🌊 Lombok
                         </button>
                     </div>
 
                     <p class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">✈️ Luar Negeri (Mancanegara):</p>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <button type="button" onclick="setCalcDest('Singapura', 1400000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Singapura" data-calc-cost="1400000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🇸🇬 Singapura
                         </button>
-                        <button type="button" onclick="setCalcDest('Bangkok, Thailand', 1100000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Bangkok, Thailand" data-calc-cost="1100000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🇹🇭 Thailand
                         </button>
-                        <button type="button" onclick="setCalcDest('Kuala Lumpur, Malaysia', 950000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Kuala Lumpur, Malaysia" data-calc-cost="950000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🇲🇾 Malaysia
                         </button>
-                        <button type="button" onclick="setCalcDest('Tokyo, Jepang', 2800000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Tokyo, Jepang" data-calc-cost="2800000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🇯🇵 Jepang
                         </button>
-                        <button type="button" onclick="setCalcDest('Seoul, Korea Selatan', 2500000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Seoul, Korea Selatan" data-calc-cost="2500000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🇰🇷 Korea Selatan
                         </button>
-                        <button type="button" onclick="setCalcDest('Zermatt, Swiss', 4500000, this)" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50">
+                        <button type="button" data-calc-dest="Zermatt, Swiss" data-calc-cost="4500000" class="dest-calc-btn p-2.5 rounded-xl border text-center transition border-slate-200 bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">
                             🇨🇭 Swiss (Eropa)
                         </button>
                     </div>
@@ -143,22 +143,20 @@
                 <div class="grid sm:grid-cols-2 gap-4">
                     <!-- Durasi -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-800 mb-2">2. Durasi Hari</label>
+                        <label for="calcDays" class="block text-sm font-bold text-slate-800 mb-2">2. Durasi Hari</label>
                         <div class="flex items-center gap-3">
                             <input type="range" id="calcDays" min="1" max="14" value="4" 
-                                   class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
-                                   oninput="updateCalc()">
+                                   class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
                             <span id="calcDaysLabel" class="w-16 font-extrabold text-slate-900 text-right text-base shrink-0">4 Hari</span>
                         </div>
                     </div>
 
                     <!-- Jumlah Orang -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-800 mb-2">3. Jumlah Orang</label>
+                        <label for="calcPersons" class="block text-sm font-bold text-slate-800 mb-2">3. Jumlah Orang</label>
                         <div class="flex items-center gap-3">
                             <input type="range" id="calcPersons" min="1" max="10" value="2" 
-                                   class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
-                                   oninput="updateCalc()">
+                                   class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
                             <span id="calcPersonsLabel" class="w-16 font-extrabold text-slate-900 text-right text-base shrink-0">2 Orang</span>
                         </div>
                     </div>
@@ -166,22 +164,22 @@
 
                 <!-- Gaya Perjalanan -->
                 <div>
-                    <label class="block text-sm font-bold text-slate-800 mb-2">4. Gaya Liburan</label>
+                    <span class="block text-sm font-bold text-slate-800 mb-2">4. Gaya Liburan</span>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label class="relative flex flex-col p-4 rounded-2xl border border-slate-200 cursor-pointer has-checked:border-emerald-600 has-checked:bg-emerald-50/60 transition">
-                            <input type="radio" name="travel_style" value="0.75" class="sr-only" onchange="updateCalc()">
+                            <input type="radio" name="travel_style" value="0.75" class="sr-only">
                             <span class="text-xl mb-1">🎒</span>
                             <span class="font-bold text-xs sm:text-sm text-slate-900">Hemat / Backpacker</span>
                             <span class="text-xs text-slate-500 mt-0.5">Hostel & public transport</span>
                         </label>
                         <label class="relative flex flex-col p-4 rounded-2xl border border-slate-200 cursor-pointer has-checked:border-emerald-600 has-checked:bg-emerald-50/60 transition">
-                            <input type="radio" name="travel_style" value="1.0" checked class="sr-only" onchange="updateCalc()">
+                            <input type="radio" name="travel_style" value="1.0" checked class="sr-only">
                             <span class="text-xl mb-1">✨</span>
                             <span class="font-bold text-xs sm:text-sm text-slate-900">Standar / Nyaman</span>
                             <span class="text-xs text-slate-500 mt-0.5">Hotel bintang 3 & kuliner enak</span>
                         </label>
                         <label class="relative flex flex-col p-4 rounded-2xl border border-slate-200 cursor-pointer has-checked:border-emerald-600 has-checked:bg-emerald-50/60 transition">
-                            <input type="radio" name="travel_style" value="1.8" class="sr-only" onchange="updateCalc()">
+                            <input type="radio" name="travel_style" value="1.8" class="sr-only">
                             <span class="text-xl mb-1">👑</span>
                             <span class="font-bold text-xs sm:text-sm text-slate-900">Sultan / Mewah</span>
                             <span class="text-xs text-slate-500 mt-0.5">Hotel bintang 5 & private trip</span>
@@ -254,6 +252,44 @@
                 <p class="text-slate-500">Belum ada anggaran perjalanan yang disimpan.</p>
             </div>
         @else
+            @if(isset($budgetByDestination) && $budgetByDestination->isNotEmpty())
+                <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                <span>🗺️</span> Distribusi Anggaran per Destinasi
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Rata-rata target anggaran per perjalanan: <strong class="text-emerald-700">Rp {{ number_format($averageAnggaran ?? 0, 0, ',', '.') }}</strong>
+                            </p>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                            {{ $budgetByDestination->count() }} Destinasi
+                        </span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        @foreach($budgetByDestination as $destName => $destStats)
+                            @php
+                                $destPct = $destStats['total'] > 0 ? min(100, round(($destStats['actual'] / $destStats['total']) * 100)) : 0;
+                            @endphp
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-sm text-slate-900 truncate">📍 {{ $destName }}</span>
+                                    <span class="text-[11px] font-bold text-slate-500 shrink-0">{{ $destStats['count'] }} Trip</span>
+                                </div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-500">Target: <strong class="text-slate-800">Rp {{ number_format($destStats['total'], 0, ',', '.') }}</strong></span>
+                                    <span class="text-slate-500">Aktual: <strong class="text-orange-600">Rp {{ number_format($destStats['actual'], 0, ',', '.') }}</strong></span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                                    <div class="h-1.5 rounded-full {{ $destStats['actual'] > $destStats['total'] ? 'bg-red-500' : 'bg-emerald-600' }}" style="width: {{ $destPct }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($trips as $trip)
                     @php
@@ -360,7 +396,26 @@
         }
     }
 
-    // Run on page load
-    document.addEventListener('DOMContentLoaded', updateCalc);
+    // Bind calculator events & run on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.dest-calc-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const name = btn.dataset.calcDest || 'Bali';
+                const cost = Number(btn.dataset.calcCost) || 750000;
+                setCalcDest(name, cost, btn);
+            });
+        });
+
+        const calcDays = document.getElementById('calcDays');
+        const calcPersons = document.getElementById('calcPersons');
+        if (calcDays) calcDays.addEventListener('input', updateCalc);
+        if (calcPersons) calcPersons.addEventListener('input', updateCalc);
+
+        document.querySelectorAll('input[name="travel_style"]').forEach((radio) => {
+            radio.addEventListener('change', updateCalc);
+        });
+
+        updateCalc();
+    });
 </script>
 @endpush

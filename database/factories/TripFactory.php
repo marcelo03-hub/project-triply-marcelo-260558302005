@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Trip;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,6 +22,7 @@ class TripFactory extends Factory
         $endDate = fake()->dateTimeBetween($startDate, '+4 months');
 
         return [
+            'user_id' => User::factory(),
             'nama_perjalanan' => fake()->sentence(3),
             'destinasi' => fake()->randomElement(['Bali', 'Yogyakarta', 'Bandung', 'Lombok', 'Borobudur']),
             'tanggal_mulai' => $startDate,

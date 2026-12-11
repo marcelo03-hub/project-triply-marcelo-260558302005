@@ -70,16 +70,27 @@
     @if($trips->isEmpty())
         <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-16 text-center">
             <div class="w-20 h-20 mx-auto rounded-3xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-4xl mb-4">
-                🗺️
+                {{ request('q') || request('status') ? '🔍' : '🗺️' }}
             </div>
-            <h3 class="text-xl font-bold text-slate-900">Belum Ada Rencana Liburan</h3>
-            <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
-                Mulai petualangan barumu hari ini! Buat rencana perjalanan, pilih destinasi favorit, dan tentukan anggarannya.
-            </p>
-            <a href="{{ route('trips.create') }}" 
-               class="inline-block mt-6 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-7 py-3 rounded-xl shadow-md transition">
-                + Buat Rencana Perjalanan Baru
-            </a>
+            @if(request('q') || request('status'))
+                <h3 class="text-xl font-bold text-slate-900">Tidak Ada Perjalanan yang Cocok</h3>
+                <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
+                    Coba ubah kata kunci pencarian atau reset filter status untuk melihat semua rencana liburanmu.
+                </p>
+                <a href="{{ route('trips.index') }}"
+                   class="inline-block mt-6 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-7 py-3 rounded-xl shadow-md transition">
+                    Reset Filter →
+                </a>
+            @else
+                <h3 class="text-xl font-bold text-slate-900">Belum Ada Rencana Liburan</h3>
+                <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
+                    Mulai petualangan barumu hari ini! Buat rencana perjalanan, pilih destinasi favorit, dan tentukan anggarannya.
+                </p>
+                <a href="{{ route('trips.create') }}" 
+                   class="inline-block mt-6 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-7 py-3 rounded-xl shadow-md transition">
+                    + Buat Rencana Perjalanan Baru
+                </a>
+            @endif
         </div>
     @else
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">

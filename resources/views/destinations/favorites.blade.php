@@ -49,6 +49,7 @@
                             <div class="relative h-56 overflow-hidden">
                                 <img src="{{ $dest->image_url }}"
                                      alt="{{ $dest->nama }}" 
+                                     loading="lazy"
                                      class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                                 
                                 <!-- Region Badge -->
@@ -60,6 +61,7 @@
                                 <form action="{{ route('destinations.favorite.toggle', $dest) }}" method="POST" class="absolute top-3 right-3 z-10">
                                     @csrf
                                     <button type="submit" 
+                                            aria-label="Hapus {{ $dest->nama }} dari favorit"
                                             class="w-9 h-9 rounded-full bg-white/95 text-red-500 shadow-md flex items-center justify-center hover:scale-110 transition"
                                             title="Hapus dari favorit">
                                         <svg class="w-5 h-5 fill-current text-red-500" viewBox="0 0 24 24">

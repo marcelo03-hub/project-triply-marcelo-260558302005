@@ -60,7 +60,7 @@ class AdminDestinationController extends Controller
             'wilayah' => ['required', 'in:domestik,internasional'],
             'kategori' => ['required', 'in:pantai,alam,budaya,kota,religi'],
             'deskripsi' => ['required', 'string'],
-            'gambar' => ['nullable', 'string', 'max:500'],
+            'gambar' => ['nullable', 'string', 'max:500', 'regex:/^(https?:\/\/.+|\/?(images|destinations)\/(?!.*\.\.)[A-Za-z0-9._\/-]+)$/'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'estimasi_biaya' => ['nullable', 'string', 'max:255'],
             'rekomendasi_durasi' => ['nullable', 'string', 'max:100'],
@@ -110,7 +110,7 @@ class AdminDestinationController extends Controller
             'wilayah' => ['required', 'in:domestik,internasional'],
             'kategori' => ['required', 'in:pantai,alam,budaya,kota,religi'],
             'deskripsi' => ['required', 'string'],
-            'gambar' => ['nullable', 'string', 'max:500'],
+            'gambar' => ['nullable', 'string', 'max:500', 'regex:/^(https?:\/\/.+|\/?(images|destinations)\/(?!.*\.\.)[A-Za-z0-9._\/-]+)$/'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'estimasi_biaya' => ['nullable', 'string', 'max:255'],
             'rekomendasi_durasi' => ['nullable', 'string', 'max:100'],
@@ -146,6 +146,9 @@ class AdminDestinationController extends Controller
     public function destroy(Destination $destination): RedirectResponse
     {
         $nama = $destination->nama;
+        if ($destination->gambar && str_starts_with($destination->gambar, 'destinations/')) {
+            Storage::disk('public')->delete($destination->gambar);
+        }
         $destination->delete();
 
         return redirect()->route('admin.destinations.index')

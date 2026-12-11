@@ -27,7 +27,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.destinations.update', $destination) }}" method="POST" enctype="multipart/form-data" onsubmit="handleFormSubmit(this)"
+    <form action="{{ route('admin.destinations.update', $destination) }}" method="POST" enctype="multipart/form-data" data-loading-submit
           class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-8 space-y-6">
         @csrf
         @method('PUT')

@@ -23,7 +23,7 @@
 
         <div class="flex items-center gap-2">
             @auth
-                @php $isFav = $destination->isFavoritedBy(Auth::user()); @endphp
+                @php $isFav = $isFavorited ?? $destination->isFavoritedBy(Auth::user()); @endphp
                 <form action="{{ route('destinations.favorite.toggle', $destination) }}" method="POST">
                     @csrf
                     <button type="submit" 
@@ -223,7 +223,7 @@
                     <div class="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-md transition flex flex-col justify-between group">
                         <div>
                             <div class="relative h-44 overflow-hidden">
-                                <img src="{{ $related->image_url }}" alt="{{ $related->nama }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <img src="{{ $related->image_url }}" alt="{{ $related->nama }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                                 <span class="absolute top-2.5 left-2.5 bg-slate-900/80 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
                                     {{ $related->wilayah === 'domestik' ? '🇮🇩 Domestik' : '✈️ Luar Negeri' }}
                                 </span>

@@ -40,11 +40,17 @@ class TripController extends Controller
 
         $trips = $query->paginate(9)->withQueryString();
 
+        $aggregates = Trip::where('user_id', $userId)
+            ->selectRaw(
+                "COUNT(*) as total, SUM(CASE WHEN status = 'planned' THEN 1 ELSE 0 END) as planned, SUM(CASE WHEN status = 'ongoing' THEN 1 ELSE 0 END) as ongoing, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed"
+            )
+            ->first();
+
         $stats = [
-            'total' => Trip::where('user_id', $userId)->count(),
-            'planned' => Trip::where('user_id', $userId)->where('status', 'planned')->count(),
-            'ongoing' => Trip::where('user_id', $userId)->where('status', 'ongoing')->count(),
-            'completed' => Trip::where('user_id', $userId)->where('status', 'completed')->count(),
+            'total' => (int) ($aggregates->total ?? 0),
+            'planned' => (int) ($aggregates->planned ?? 0),
+            'ongoing' => (int) ($aggregates->ongoing ?? 0),
+            'completed' => (int) ($aggregates->completed ?? 0),
         ];
 
         return view('trips.index', compact('trips', 'stats'));

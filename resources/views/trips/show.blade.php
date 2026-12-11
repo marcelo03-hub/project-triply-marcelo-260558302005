@@ -204,8 +204,8 @@
                     <input type="text" id="shareLinkInput" readonly value="{{ $trip->share_url }}"
                            class="flex-1 bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none">
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="copyShareLink(this)"
-                                class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition whitespace-nowrap">
+                        <button type="button" id="copyShareLinkBtn"
+                                class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer">
                             📋 Salin Link
                         </button>
                         <a href="{{ $trip->share_url }}" target="_blank" rel="noopener noreferrer"
@@ -219,30 +219,30 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 mb-8 border-b border-slate-200 overflow-x-auto pb-1">
-        <button type="button" onclick="switchTab('itinerary')" id="tabBtn-itinerary"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-emerald-700 text-white shadow-xs">
+    <div class="flex items-center gap-2 mb-8 border-b border-slate-200 overflow-x-auto pb-1" role="tablist" aria-label="Bagian detail perjalanan">
+        <button type="button" data-tab="itinerary" id="tabBtn-itinerary" role="tab" aria-selected="true" aria-controls="tabContent-itinerary"
+                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-emerald-700 text-white shadow-xs cursor-pointer">
             <span>🗓️</span>
             <span>Jadwal Itinerary</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] bg-white/20 text-white font-extrabold">{{ $trip->itineraries->count() }}</span>
         </button>
 
-        <button type="button" onclick="switchTab('expenses')" id="tabBtn-expenses"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200">
+        <button type="button" data-tab="expenses" id="tabBtn-expenses" role="tab" aria-selected="false" aria-controls="tabContent-expenses"
+                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 cursor-pointer">
             <span>💰</span>
             <span>Expense Tracker</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">{{ $expenses->count() }}</span>
         </button>
 
-        <button type="button" onclick="switchTab('packing')" id="tabBtn-packing"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200">
+        <button type="button" data-tab="packing" id="tabBtn-packing" role="tab" aria-selected="false" aria-controls="tabContent-packing"
+                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 cursor-pointer">
             <span>🧳</span>
             <span>Packing Checklist</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-800 font-extrabold">{{ $packingPercentage }}%</span>
         </button>
 
-        <button type="button" onclick="switchTab('map')" id="tabBtn-map"
-                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200">
+        <button type="button" data-tab="map" id="tabBtn-map" role="tab" aria-selected="false" aria-controls="tabContent-map"
+                class="tab-btn px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap bg-white text-slate-600 hover:text-slate-900 border border-transparent hover:border-slate-200 cursor-pointer">
             <span>🗺️</span>
             <span>Peta Rute Perjalanan</span>
         </button>
@@ -274,37 +274,55 @@
                         @csrf
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Hari Ke</label>
-                                <select name="hari_ke" class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
+                                <label for="addItnHari" class="block text-[11px] font-bold text-slate-500 mb-1">Hari Ke</label>
+                                <select id="addItnHari" name="hari_ke" class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
                                     @for($d = 1; $d <= max($durationDays, 1); $d++)
                                         <option value="{{ $d }}">Hari ke-{{ $d }}</option>
                                     @endfor
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Waktu</label>
-                                <input type="text" name="waktu" placeholder="09:00 / Pagi"
+                                <label for="addItnWaktu" class="block text-[11px] font-bold text-slate-500 mb-1">Waktu</label>
+                                <input id="addItnWaktu" type="text" name="waktu" placeholder="09:00 / Pagi"
                                        class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="col-span-2 sm:col-span-1">
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Estimasi Biaya (Rp)</label>
-                                <input type="number" name="estimasi_biaya" placeholder="50000" min="0" step="5000"
+                                <label for="addItnBiaya" class="block text-[11px] font-bold text-slate-500 mb-1">Estimasi Biaya (Rp)</label>
+                                <input id="addItnBiaya" type="number" name="estimasi_biaya" placeholder="50000" min="0" step="1"
                                        class="w-full border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
-                                <input type="text" name="kegiatan" required placeholder="Contoh: Snorkeling di Gili Trawangan"
+                                <label for="addItnKegiatan" class="block text-[11px] font-bold text-slate-500 mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
+                                <input id="addItnKegiatan" type="text" name="kegiatan" required placeholder="Contoh: Snorkeling di Gili Trawangan"
                                        class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Lokasi Tempat</label>
-                                <input type="text" name="lokasi" placeholder="Contoh: Dermaga Utama Gili"
+                                <label for="addItnLokasi" class="block text-[11px] font-bold text-slate-500 mb-1">Lokasi Tempat</label>
+                                <input id="addItnLokasi" type="text" name="lokasi" placeholder="Contoh: Dermaga Utama Gili"
                                        class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
+
+                        <details class="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs">
+                            <summary class="cursor-pointer font-semibold text-slate-600 select-none">
+                                📍 Koordinat Peta Spesifik (Opsional)
+                            </summary>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5">
+                                <div>
+                                    <label for="addItnLat" class="block text-[11px] font-bold text-slate-500 mb-1">Latitude (-90 s/d 90)</label>
+                                    <input id="addItnLat" type="number" step="any" name="latitude" placeholder="Contoh: -8.8291"
+                                           class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="addItnLng" class="block text-[11px] font-bold text-slate-500 mb-1">Longitude (-180 s/d 180)</label>
+                                    <input id="addItnLng" type="number" step="any" name="longitude" placeholder="Contoh: 115.0849"
+                                           class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+                        </details>
 
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
                             <input type="text" name="catatan" placeholder="Catatan kecil / tips tambahan (opsional)..."
@@ -411,6 +429,8 @@
                                                         data-lokasi="{{ $item->lokasi }}"
                                                         data-biaya="{{ (float) $item->estimasi_biaya }}"
                                                         data-catatan="{{ $item->catatan }}"
+                                                        data-lat="{{ $item->latitude }}"
+                                                        data-lng="{{ $item->longitude }}"
                                                         data-status="{{ $item->status }}">
                                                     ✏️
                                                 </button>
@@ -456,6 +476,14 @@
                                                 @if($item->lokasi)
                                                     <p class="text-[11px] text-slate-500 mt-1">📍 {{ $item->lokasi }}</p>
                                                 @endif
+                                                @if($item->catatan)
+                                                    <p class="text-[11px] text-slate-400 italic mt-0.5">💬 {{ $item->catatan }}</p>
+                                                @endif
+                                                @if($item->estimasi_biaya > 0)
+                                                    <span class="inline-block mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                                                        Rp {{ number_format($item->estimasi_biaya, 0, ',', '.') }}
+                                                    </span>
+                                                @endif
                                             </div>
                                             <div class="flex items-center gap-1.5 shrink-0">
                                                 <button type="button"
@@ -468,6 +496,8 @@
                                                         data-lokasi="{{ $item->lokasi }}"
                                                         data-biaya="{{ (float) $item->estimasi_biaya }}"
                                                         data-catatan="{{ $item->catatan }}"
+                                                        data-lat="{{ $item->latitude }}"
+                                                        data-lng="{{ $item->longitude }}"
                                                         data-status="{{ $item->status }}">
                                                     ✏️
                                                 </button>
@@ -506,27 +536,36 @@
                             <span class="font-bold text-slate-800">Rp {{ number_format($trip->anggaran, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex justify-between items-center text-xs">
-                            <span class="text-slate-500">Total Biaya Kegiatan Terjadwal</span>
-                            <span class="font-bold text-emerald-700">Rp {{ number_format($totalItineraryCost, 0, ',', '.') }}</span>
+                            <span class="text-slate-500">Estimasi Kegiatan Terjadwal</span>
+                            <span class="font-bold text-sky-700">Rp {{ number_format($totalItineraryCost, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-500">Pengeluaran Aktual Tercatat</span>
+                            <span class="font-bold text-orange-600">Rp {{ number_format($totalActualExpense, 0, ',', '.') }}</span>
                         </div>
 
                         @php
-                            $sisa = $trip->anggaran - $totalItineraryCost;
-                            $percentUsed = $trip->anggaran > 0 ? min(100, round(($totalItineraryCost / $trip->anggaran) * 100)) : 0;
+                            $sisaAktual = (float) $trip->anggaran - $totalActualExpense;
+                            $percentUsed = $trip->anggaran > 0 ? min(100, round(($totalActualExpense / $trip->anggaran) * 100)) : 0;
                         @endphp
 
                         <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mt-1">
-                            <div class="h-2.5 rounded-full {{ $sisa < 0 ? 'bg-red-500' : 'bg-emerald-600' }}" style="width: {{ $percentUsed }}%"></div>
+                            <div class="h-2.5 rounded-full {{ $sisaAktual < 0 ? 'bg-red-500' : 'bg-emerald-600' }}" style="width: {{ $percentUsed }}%"></div>
                         </div>
 
                         <div class="flex justify-between items-center text-xs pt-1">
-                            <span class="font-bold {{ $sisa < 0 ? 'text-red-600' : 'text-slate-700' }}">
-                                {{ $sisa < 0 ? 'Melebihi Anggaran:' : 'Sisa Alokasi Anggaran:' }}
+                            <span class="font-bold {{ $sisaAktual < 0 ? 'text-red-600' : 'text-slate-700' }}">
+                                {{ $sisaAktual < 0 ? 'Overbudget Aktual:' : 'Sisa Anggaran Aktual:' }}
                             </span>
-                            <span class="font-extrabold text-sm {{ $sisa < 0 ? 'text-red-600' : 'text-emerald-700' }}">
-                                Rp {{ number_format(abs($sisa), 0, ',', '.') }}
+                            <span class="font-extrabold text-sm {{ $sisaAktual < 0 ? 'text-red-600' : 'text-emerald-700' }}">
+                                Rp {{ number_format(abs($sisaAktual), 0, ',', '.') }}
                             </span>
                         </div>
+
+                        <button type="button" data-tab="expenses"
+                                class="w-full mt-2 py-2 px-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-emerald-700 border border-slate-200 hover:border-emerald-200 text-xs font-bold transition cursor-pointer">
+                            Kelola Pengeluaran Aktual ({{ $expenses->count() }}) →
+                        </button>
                     </div>
                 </div>
 
@@ -562,7 +601,7 @@
                 </div>
 
                 <!-- AI Travel Assistant Widget Box -->
-                <div class="bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-6 rounded-3xl shadow-sm">
+                <div class="bg-linear-to-br from-emerald-600 to-teal-800 text-white p-6 rounded-3xl shadow-sm">
                     <div class="flex items-center gap-2 mb-2">
                         <span class="text-2xl">✨</span>
                         <h3 class="font-extrabold text-base">Asisten AI Triply</h3>
@@ -677,26 +716,26 @@
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="addExpJudul" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Nama / Judul Pengeluaran <span class="text-red-500">*</span>
                         </label>
-                        <input type="text" name="judul" required placeholder="Contoh: Tiket Pesawat Pulang-Pergi"
+                        <input id="addExpJudul" type="text" name="judul" required placeholder="Contoh: Tiket Pesawat Pulang-Pergi"
                                class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-semibold">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="addExpNominal" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Nominal (Rp) <span class="text-red-500">*</span>
                         </label>
-                        <input type="number" name="nominal" required min="1" step="1000" placeholder="Contoh: 750000"
+                        <input id="addExpNominal" type="number" name="nominal" required min="0" step="1" placeholder="Contoh: 750000"
                                class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-semibold">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="addExpKategori" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Kategori <span class="text-red-500">*</span>
                         </label>
-                        <select name="kategori" required class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-semibold">
+                        <select id="addExpKategori" name="kategori" required class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-semibold">
                             <option value="transportasi">🚗 Transportasi</option>
                             <option value="akomodasi">🏨 Akomodasi</option>
                             <option value="makanan">🍜 Makanan</option>
@@ -765,7 +804,7 @@
                             @foreach($expenses as $exp)
                                 <tr class="hover:bg-slate-50/70 transition">
                                     <td class="p-4 pl-6 text-slate-500 whitespace-nowrap">
-                                        {{ \Carbon\Carbon::parse($exp->tanggal)->format('d M Y') }}
+                                        {{ $exp->tanggal ? \Carbon\Carbon::parse($exp->tanggal)->format('d M Y') : '-' }}
                                     </td>
                                     <td class="p-4 font-bold text-slate-900">
                                         {{ $exp->judul }}
@@ -1031,6 +1070,9 @@
         <form id="editItineraryForm" method="POST" class="space-y-4">
             @csrf
             @method('PUT')
+            <div id="editItnRangeNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+                Hari sebelumnya melebihi durasi trip ({{ $durationDays }} hari). Silakan pilih hari yang sesuai di bawah ini.
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                     <label for="editItnHari" class="block text-xs font-bold text-slate-600 mb-1">Hari Ke</label>
@@ -1063,7 +1105,17 @@
                 </div>
                 <div>
                     <label for="editItnBiaya" class="block text-xs font-bold text-slate-600 mb-1">Estimasi Biaya (Rp)</label>
-                    <input type="number" id="editItnBiaya" name="estimasi_biaya" min="0" step="1000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                    <input type="number" id="editItnBiaya" name="estimasi_biaya" min="0" step="1" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="editItnLat" class="block text-xs font-bold text-slate-600 mb-1">Latitude (Opsional)</label>
+                    <input type="number" step="any" id="editItnLat" name="latitude" placeholder="-8.8291" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                </div>
+                <div>
+                    <label for="editItnLng" class="block text-xs font-bold text-slate-600 mb-1">Longitude (Opsional)</label>
+                    <input type="number" step="any" id="editItnLng" name="longitude" placeholder="115.0849" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
                 </div>
             </div>
             <div>
@@ -1097,7 +1149,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="editExpNominal" class="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" id="editExpNominal" name="nominal" required min="0" step="1000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                    <input type="number" id="editExpNominal" name="nominal" required min="0" step="1" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
                 </div>
                 <div>
                     <label for="editExpKategori" class="block text-xs font-bold text-slate-600 mb-1">Kategori <span class="text-red-500">*</span></label>
@@ -1171,6 +1223,7 @@
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.classList.remove('bg-emerald-700', 'text-white', 'shadow-xs');
             btn.classList.add('bg-white', 'text-slate-600', 'border-transparent');
+            btn.setAttribute('aria-selected', 'false');
         });
 
         const selectedContent = document.getElementById('tabContent-' + tabName);
@@ -1182,6 +1235,7 @@
         if (selectedBtn) {
             selectedBtn.classList.remove('bg-white', 'text-slate-600', 'border-transparent');
             selectedBtn.classList.add('bg-emerald-700', 'text-white', 'shadow-xs');
+            selectedBtn.setAttribute('aria-selected', 'true');
         }
 
         // Initialize or invalidate route map on tab switch
@@ -1341,10 +1395,16 @@
         }
     }
 
-    // Auto-select tab if present in query param or URL hash & wire edit modals
+    // Auto-select tab if present in query param, URL hash, or validation error tab & wire edit modals
+    @php
+        $validationTab = $errors->hasAny(['judul', 'nominal', 'tanggal'])
+            ? 'expenses'
+            : ($errors->hasAny(['nama_barang', 'jumlah']) ? 'packing' : null);
+    @endphp
     document.addEventListener('DOMContentLoaded', function() {
         const urlParams = new URLSearchParams(window.location.search);
-        const tabParam = urlParams.get('tab') || (window.location.hash ? window.location.hash.substring(1) : null);
+        const validationTab = @json($validationTab);
+        const tabParam = urlParams.get('tab') || validationTab || (window.location.hash ? window.location.hash.substring(1) : null);
         if (tabParam && ['itinerary', 'expenses', 'packing', 'map'].includes(tabParam)) {
             switchTab(tabParam);
         }
@@ -1375,15 +1435,52 @@
             }
         });
 
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.tab;
+                if (targetTab) {
+                    switchTab(targetTab);
+                }
+            });
+        });
+
+        const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+        if (copyShareLinkBtn) {
+            copyShareLinkBtn.addEventListener('click', () => copyShareLink(copyShareLinkBtn));
+        }
+
+        ['editItineraryModal', 'editExpenseModal', 'editPackingModal'].forEach((modalId) => {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModal(modalId);
+                    }
+                });
+            }
+        });
+
         document.querySelectorAll('.edit-itinerary-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const form = document.getElementById('editItineraryForm');
                 form.action = btn.dataset.action || '';
-                document.getElementById('editItnHari').value = btn.dataset.hari || '1';
+                const hariSelect = document.getElementById('editItnHari');
+                const rangeNotice = document.getElementById('editItnRangeNotice');
+                const requestedHari = btn.dataset.hari || '1';
+                const hasOption = Array.from(hariSelect.options).some((opt) => opt.value === String(requestedHari));
+                if (hasOption) {
+                    hariSelect.value = String(requestedHari);
+                    if (rangeNotice) rangeNotice.classList.add('hidden');
+                } else {
+                    hariSelect.value = hariSelect.options[hariSelect.options.length - 1]?.value || '1';
+                    if (rangeNotice) rangeNotice.classList.remove('hidden');
+                }
                 document.getElementById('editItnWaktu').value = btn.dataset.waktu || '';
                 document.getElementById('editItnKegiatan').value = btn.dataset.kegiatan || '';
                 document.getElementById('editItnLokasi').value = btn.dataset.lokasi || '';
                 document.getElementById('editItnBiaya').value = btn.dataset.biaya || '0';
+                document.getElementById('editItnLat').value = btn.dataset.lat || '';
+                document.getElementById('editItnLng').value = btn.dataset.lng || '';
                 document.getElementById('editItnCatatan').value = btn.dataset.catatan || '';
                 document.getElementById('editItnStatus').value = btn.dataset.status === 'completed' ? 'completed' : 'pending';
                 openModal('editItineraryModal');
