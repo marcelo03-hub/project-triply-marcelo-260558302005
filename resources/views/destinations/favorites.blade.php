@@ -30,7 +30,7 @@
     @if($favorites->isEmpty())
         <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200 p-8">
             <div class="text-6xl mb-4">🤍</div>
-            <h3 class="text-xl font-bold text-slate-800">Belum Ada Destinasi Favorit</h3>
+            <h2 class="text-xl font-bold text-slate-800">Belum Ada Destinasi Favorit</h2>
             <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
                 Kamu belum menyimpan destinasi manapun. Tekan ikon hati pada halaman katalog destinasi untuk menyimpannya di sini.
             </p>

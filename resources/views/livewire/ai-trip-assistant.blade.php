@@ -154,7 +154,7 @@
     <!-- Loading State -->
     <div id="aiLoading" wire:loading.flex wire:target="generate" class="flex-col items-center justify-center text-center py-16 bg-white rounded-3xl border border-slate-200/80 shadow-xs mb-10">
         <div class="inline-block animate-spin text-4xl mb-4">🪄</div>
-        <h3 class="text-xl font-extrabold text-slate-800">Menyusun Itinerary Terbaik...</h3>
+        <h2 class="text-xl font-extrabold text-slate-800">Menyusun Itinerary Terbaik...</h2>
         <p class="text-slate-500 text-sm mt-1">AI sedang menganalisis rute, rekomendasi spot wisata terbaik, dan kalkulasi estimasi biaya.</p>
         <div class="w-full max-w-xs mx-auto mt-4 bg-slate-100 rounded-full h-1.5 overflow-hidden">
             <div class="bg-emerald-600 h-1.5 rounded-full animate-pulse w-3/4"></div>

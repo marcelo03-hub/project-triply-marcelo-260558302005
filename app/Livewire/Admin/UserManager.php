@@ -70,8 +70,12 @@ class UserManager extends Component
             return;
         }
 
-        $user->is_admin = ! $user->is_admin;
-        $user->save();
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $lockedUser->is_admin = ! $lockedUser->is_admin;
+            $lockedUser->save();
+            $user->is_admin = $lockedUser->is_admin;
+        });
 
         $status = $user->is_admin ? 'dijadikan Administrator' : 'diubah menjadi Pengguna Biasa';
         $this->feedbackMessage = 'Role akun '.$user->name.' berhasil '.$status.'!';

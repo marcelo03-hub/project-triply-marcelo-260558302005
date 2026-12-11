@@ -60,8 +60,12 @@ class AdminUserController extends Controller
             return back()->with('error', 'Anda tidak dapat mengubah status role akun Anda sendiri.');
         }
 
-        $user->is_admin = ! $user->is_admin;
-        $user->save();
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $lockedUser->is_admin = ! $lockedUser->is_admin;
+            $lockedUser->save();
+            $user->is_admin = $lockedUser->is_admin;
+        });
 
         $status = $user->is_admin ? 'dijadikan Administrator' : 'diubah menjadi Pengguna Biasa';
 
