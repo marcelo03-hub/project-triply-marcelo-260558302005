@@ -75,7 +75,7 @@
 
         <!-- Category Filter Pills -->
         <div class="flex flex-wrap items-center gap-2 pt-1">
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Kategori:</span>
+            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider mr-1">Kategori:</span>
             <a href="{{ route('destinasi', array_merge(request()->except(['kategori', 'page']), ['kategori' => 'all'])) }}"
                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition {{ (!request('kategori') || request('kategori') === 'all') ? 'bg-emerald-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                 Semua
@@ -122,6 +122,7 @@
                         <div class="relative h-56 overflow-hidden">
                             <img src="{{ $dest->image_url }}"
                                  alt="Foto wisata {{ $dest->nama }}"
+                                 width="800" height="533"
                                  loading="lazy"
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             
@@ -177,7 +178,7 @@
                                 {{ $dest->deskripsi }}
                             </p>
 
-                            <div class="flex items-center justify-between text-xs text-slate-500 py-3 border-y border-slate-100">
+                            <div class="flex items-center justify-between text-xs text-slate-600 py-3 border-y border-slate-100">
                                 <span>💰 {{ $dest->estimasi_biaya ?? 'Biaya bervariasi' }}</span>
                                 <span>⏱️ {{ $dest->rekomendasi_durasi ?? '3-5 Hari' }}</span>
                             </div>

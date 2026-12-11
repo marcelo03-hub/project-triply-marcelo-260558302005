@@ -6,7 +6,7 @@
 <style>
     .hero-bg {
         background: linear-gradient(90deg, rgba(15, 35, 30, .88), rgba(15, 35, 30, .45)),
-        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85');
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1280&q=75&fm=webp');
         background-size: cover;
         background-position: center;
     }
@@ -65,7 +65,7 @@
                     <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
                         🏕️
                     </div>
-                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Domestik & Luar Negeri</span>
+                    <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Domestik & Luar Negeri</span>
                     <h3 class="text-2xl font-bold text-slate-900 mt-1 mb-3 group-hover:text-emerald-700 transition">
                         Destinasi Favorit
                     </h3>
@@ -86,15 +86,15 @@
                     <div class="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
                         🗓️
                     </div>
-                    <span class="text-xs font-bold text-orange-600 uppercase tracking-wider">Manajemen Waktu</span>
-                    <h3 class="text-2xl font-bold text-slate-900 mt-1 mb-3 group-hover:text-orange-600 transition">
+                    <span class="text-xs font-bold text-orange-700 uppercase tracking-wider">Manajemen Waktu</span>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1 mb-3 group-hover:text-orange-700 transition">
                         Jadwal Perjalanan
                     </h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-6">
                         Susun jadwal hari demi hari (itinerary) agar liburanmu tertata rapi, dari waktu keberangkatan pesawat hingga kepulangan.
                     </p>
                 </div>
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-orange-600 font-bold text-sm">
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-orange-700 font-bold text-sm">
                     <span>Atur Jadwal & Itinerary</span>
                     <span class="transform group-hover:translate-x-2 transition-transform">→</span>
                 </div>
@@ -107,15 +107,15 @@
                     <div class="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
                         💰
                     </div>
-                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Kalkulator Pintar</span>
-                    <h3 class="text-2xl font-bold text-slate-900 mt-1 mb-3 group-hover:text-blue-600 transition">
+                    <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Kalkulator Pintar</span>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1 mb-3 group-hover:text-blue-700 transition">
                         Anggaran Perjalanan
                     </h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-6">
                         Hitung estimasi pengeluaran per kategori (tiket pesawat, hotel, visa, kuliner) untuk liburan lokal maupun luar negeri.
                     </p>
                 </div>
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-blue-600 font-bold text-sm">
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-blue-700 font-bold text-sm">
                     <span>Hitung Anggaran</span>
                     <span class="transform group-hover:translate-x-2 transition-transform">→</span>
                 </div>
@@ -139,7 +139,7 @@
                     </p>
                 </div>
                 <a href="{{ route('destinasi') }}"
-                   class="mt-4 md:mt-0 inline-flex items-center gap-1 font-bold text-emerald-700 hover:text-emerald-800">
+                   class="mt-4 md:mt-0 inline-flex items-center gap-1 min-h-[44px] py-2 font-bold text-emerald-700 hover:text-emerald-800">
                     Lihat Semua Destinasi <span>→</span>
                 </a>
             </div>
@@ -149,8 +149,8 @@
                 <div class="group bg-[#F8FAF9] rounded-3xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="relative overflow-hidden h-52">
-                            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80"
-                                 alt="Pemandangan Pulau Bali" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=75&fm=webp"
+                                 alt="Pemandangan Pulau Bali" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-emerald-800 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 🇮🇩 Bali
                             </span>
@@ -177,7 +177,7 @@
                     <div>
                         <div class="relative overflow-hidden h-52">
                             <img src="{{ asset('images/lombok.jpg') }}"
-                                 alt="Pemandangan Pulau Lombok" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                 alt="Pemandangan Pulau Lombok" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-emerald-800 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 🇮🇩 Lombok
                             </span>
@@ -203,14 +203,14 @@
                 <div class="group bg-[#F8FAF9] rounded-3xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="relative overflow-hidden h-52">
-                            <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80"
-                                 alt="Pemandangan Tokyo Jepang" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=75&fm=webp"
+                                 alt="Pemandangan Tokyo Jepang" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-red-700 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 ✈️ Jepang
                             </span>
                         </div>
                         <div class="p-5">
-                            <p class="text-xs font-bold text-red-600 tracking-wider mb-1">ASIA TIMUR</p>
+                            <p class="text-xs font-bold text-red-700 tracking-wider mb-1">ASIA TIMUR</p>
                             <h3 class="text-lg font-bold text-slate-900 mb-1">Tokyo & Fuji</h3>
                             <p class="text-slate-600 text-xs mb-4 line-clamp-2">
                                 Bunga sakura, gemerlap Shibuya, Gunung Fuji, dan surga ramen.
@@ -230,8 +230,8 @@
                 <div class="group bg-[#F8FAF9] rounded-3xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="relative overflow-hidden h-52">
-                            <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=80"
-                                 alt="Pemandangan Marina Bay Singapura" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=75&fm=webp"
+                                 alt="Pemandangan Marina Bay Singapura" width="800" height="533" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-blue-700 text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-xs">
                                 ✈️ Singapura
                             </span>

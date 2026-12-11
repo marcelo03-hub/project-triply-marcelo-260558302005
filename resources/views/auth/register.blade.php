@@ -13,7 +13,7 @@
             <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Mulai Petualanganmu
             </h1>
-            <p class="text-slate-500 text-sm mt-1">
+            <p class="text-slate-600 text-sm mt-1">
                 Daftar akun gratis untuk merencanakan liburan impianmu.
             </p>
         </div>
@@ -117,7 +117,7 @@
                 </button>
             </form>
 
-            <div class="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
+            <div class="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-600">
                 Sudah memiliki akun Triply?
                 <a href="{{ route('login') }}" class="font-bold text-emerald-700 hover:underline ml-1">
                     Masuk Sekarang
@@ -126,7 +126,7 @@
         </div>
 
         <div class="text-center mt-6">
-            <a href="{{ route('home') }}" class="text-xs text-slate-400 hover:text-slate-600 font-medium">
+            <a href="{{ route('home') }}" class="text-xs text-slate-600 hover:text-slate-800 font-medium">
                 ← Kembali ke Halaman Beranda
             </a>
         </div>

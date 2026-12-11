@@ -3,7 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Triply — Plan Your Journey')</title>
+    <meta name="description" content="@yield('meta_description', 'Triply adalah platform perencanaan perjalanan & liburan domestik maupun mancanegara dengan katalog destinasi, jadwal itinerary harian, kalkulator anggaran, peta rute, dan Asisten AI.')">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Triply">
+    <meta property="og:title" content="@yield('title', 'Triply — Plan Your Journey')">
+    <meta property="og:description" content="@yield('meta_description', 'Susun destinasi impian, jadwal itinerary harian, pelacak anggaran, packing checklist, peta rute, dan ekspor PDF dalam satu tempat bersama Triply.')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/lombok.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -105,7 +116,7 @@
             </div>
 
             <!-- Mobile Hamburger Button -->
-            <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden p-2 text-slate-600 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg">
+            <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" class="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 text-slate-600 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -216,17 +227,17 @@
                     <p class="text-slate-500 text-sm mt-1">Platform Perencanaan Liburan & Perjalanan Indonesia.</p>
                 </div>
 
-                <div class="flex flex-wrap gap-6 text-sm font-medium text-slate-600">
-                    <a href="{{ route('destinasi') }}" class="hover:text-emerald-700">Destinasi</a>
-                    <a href="{{ route('jadwal') }}" class="hover:text-emerald-700">Jadwal Perjalanan</a>
-                    <a href="{{ route('anggaran') }}" class="hover:text-emerald-700">Anggaran</a>
-                    <a href="{{ route('trips.index') }}" class="hover:text-emerald-700">Perjalanan Saya</a>
+                <div class="flex flex-wrap justify-center md:justify-end gap-x-4 gap-y-1 text-sm font-medium text-slate-600">
+                    <a href="{{ route('destinasi') }}" class="inline-flex items-center min-h-[44px] px-2 py-2 hover:text-emerald-700">Destinasi</a>
+                    <a href="{{ route('jadwal') }}" class="inline-flex items-center min-h-[44px] px-2 py-2 hover:text-emerald-700">Jadwal Perjalanan</a>
+                    <a href="{{ route('anggaran') }}" class="inline-flex items-center min-h-[44px] px-2 py-2 hover:text-emerald-700">Anggaran</a>
+                    <a href="{{ route('trips.index') }}" class="inline-flex items-center min-h-[44px] px-2 py-2 hover:text-emerald-700">Perjalanan Saya</a>
                     @guest
-                        <a href="{{ route('login') }}" class="hover:text-emerald-700">Masuk Akun</a>
+                        <a href="{{ route('login') }}" class="inline-flex items-center min-h-[44px] px-2 py-2 hover:text-emerald-700">Masuk Akun</a>
                     @endguest
                 </div>
             </div>
-            <div class="border-t border-slate-100 mt-8 pt-6 text-center text-xs text-slate-400">
+            <div class="border-t border-slate-100 mt-8 pt-6 text-center text-xs text-slate-600">
                 &copy; {{ date('Y') }} Triply. Plan your journey, your way. Dibuat untuk petualang Indonesia.
             </div>
         </div>

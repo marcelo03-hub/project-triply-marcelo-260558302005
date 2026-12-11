@@ -109,16 +109,18 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 // Admin Routes (Protected by auth and admin middleware)
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', function () {
+Route::middleware(['auth', 'admin'])->name('admin.')->group(function () {
+    Route::get('/admin', function () {
         return redirect()->route('admin.destinations.index');
     })->name('dashboard');
 
     // Manajemen Destinasi oleh Admin (detail page uses public destinasi.show)
-    Route::resource('destinations', AdminDestinationController::class)->except(['show']);
+    Route::resource('admin/destinations', AdminDestinationController::class)
+        ->names('destinations')
+        ->except(['show']);
 
     // Manajemen Pengguna oleh Admin
-    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
-    Route::patch('/users/{user}/toggle-admin', [AdminUserController::class, 'toggleAdmin'])->name('users.toggle-admin');
-    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/admin/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/admin/users/{user}/toggle-admin', [AdminUserController::class, 'toggleAdmin'])->name('users.toggle-admin');
+    Route::delete('/admin/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 });
