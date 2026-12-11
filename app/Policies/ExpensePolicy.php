@@ -9,7 +9,7 @@ class ExpensePolicy
 {
     public function view(User $user, Expense $expense): bool
     {
-        return $expense->user_id === $user->id;
+        return $expense->trip !== null && $expense->trip->user_id === $user->id;
     }
 
     public function create(User $user): bool
@@ -19,11 +19,11 @@ class ExpensePolicy
 
     public function update(User $user, Expense $expense): bool
     {
-        return $expense->user_id === $user->id;
+        return $expense->trip !== null && $expense->trip->user_id === $user->id;
     }
 
     public function delete(User $user, Expense $expense): bool
     {
-        return $expense->user_id === $user->id;
+        return $expense->trip !== null && $expense->trip->user_id === $user->id;
     }
 }

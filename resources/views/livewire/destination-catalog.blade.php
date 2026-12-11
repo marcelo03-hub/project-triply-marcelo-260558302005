@@ -99,7 +99,7 @@
     @if($this->destinations->isEmpty())
         <div class="text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200">
             <p class="text-4xl mb-3">🔍</p>
-            <h3 class="text-lg font-bold text-slate-800">Tidak Ada Destinasi yang Cocok</h3>
+            <h2 class="text-lg font-bold text-slate-800">Tidak Ada Destinasi yang Cocok</h2>
             <p class="text-slate-500 text-sm mt-1">Coba gunakan kata kunci pencarian lain atau reset filter kategori.</p>
             <button type="button" wire:click="resetFilters"
                     class="inline-block mt-4 bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-800 cursor-pointer">

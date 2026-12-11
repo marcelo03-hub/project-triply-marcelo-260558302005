@@ -79,7 +79,7 @@
                 {{ $search !== '' || $status !== '' ? '🔍' : '🗺️' }}
             </div>
             @if($search !== '' || $status !== '')
-                <h3 class="text-xl font-bold text-slate-900">Tidak Ada Perjalanan yang Cocok</h3>
+                <h2 class="text-xl font-bold text-slate-900">Tidak Ada Perjalanan yang Cocok</h2>
                 <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
                     Coba ubah kata kunci pencarian atau reset filter status untuk melihat semua rencana liburanmu.
                 </p>
@@ -88,7 +88,7 @@
                     Reset Filter →
                 </button>
             @else
-                <h3 class="text-xl font-bold text-slate-900">Belum Ada Rencana Liburan</h3>
+                <h2 class="text-xl font-bold text-slate-900">Belum Ada Rencana Liburan</h2>
                 <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">
                     Mulai petualangan barumu hari ini! Buat rencana perjalanan, pilih destinasi favorit, dan tentukan anggarannya.
                 </p>

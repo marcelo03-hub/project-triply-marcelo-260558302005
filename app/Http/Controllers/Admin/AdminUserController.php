@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,14 +39,13 @@ class AdminUserController extends Controller
 
         $users = $query->latest()->paginate(15)->withQueryString();
 
-        $aggregates = User::selectRaw(
-            'COUNT(*) as total, SUM(CASE WHEN is_admin = 1 THEN 1 ELSE 0 END) as admins, SUM(CASE WHEN is_admin = 0 THEN 1 ELSE 0 END) as travelers'
-        )->first();
+        $total = User::count();
+        $admins = User::where('is_admin', true)->count();
 
         $stats = [
-            'total' => (int) ($aggregates->total ?? 0),
-            'admins' => (int) ($aggregates->admins ?? 0),
-            'travelers' => (int) ($aggregates->travelers ?? 0),
+            'total' => $total,
+            'admins' => $admins,
+            'travelers' => max(0, $total - $admins),
         ];
 
         return view('admin.users.index', compact('users', 'stats'));
@@ -81,7 +81,9 @@ class AdminUserController extends Controller
         $avatar = $user->avatar;
 
         DB::transaction(function () use ($user) {
-            $user->trips()->delete();
+            $user->trips()->each(function (Trip $trip): void {
+                $trip->delete();
+            });
             $user->delete();
         });
 

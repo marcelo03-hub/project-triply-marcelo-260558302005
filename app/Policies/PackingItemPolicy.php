@@ -9,7 +9,7 @@ class PackingItemPolicy
 {
     public function view(User $user, PackingItem $packingItem): bool
     {
-        return $packingItem->user_id === $user->id;
+        return $packingItem->trip !== null && $packingItem->trip->user_id === $user->id;
     }
 
     public function create(User $user): bool
@@ -19,11 +19,11 @@ class PackingItemPolicy
 
     public function update(User $user, PackingItem $packingItem): bool
     {
-        return $packingItem->user_id === $user->id;
+        return $packingItem->trip !== null && $packingItem->trip->user_id === $user->id;
     }
 
     public function delete(User $user, PackingItem $packingItem): bool
     {
-        return $packingItem->user_id === $user->id;
+        return $packingItem->trip !== null && $packingItem->trip->user_id === $user->id;
     }
 }

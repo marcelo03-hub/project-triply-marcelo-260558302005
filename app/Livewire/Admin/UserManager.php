@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -96,7 +97,9 @@ class UserManager extends Component
         $avatar = $user->avatar;
 
         DB::transaction(function () use ($user) {
-            $user->trips()->delete();
+            $user->trips()->each(function (Trip $trip): void {
+                $trip->delete();
+            });
             $user->delete();
         });
 
@@ -142,14 +145,13 @@ class UserManager extends Component
     #[Computed]
     public function stats(): array
     {
-        $aggregates = User::selectRaw(
-            'COUNT(*) as total, SUM(CASE WHEN is_admin = 1 THEN 1 ELSE 0 END) as admins, SUM(CASE WHEN is_admin = 0 THEN 1 ELSE 0 END) as travelers'
-        )->first();
+        $total = User::count();
+        $admins = User::where('is_admin', true)->count();
 
         return [
-            'total' => (int) ($aggregates->total ?? 0),
-            'admins' => (int) ($aggregates->admins ?? 0),
-            'travelers' => (int) ($aggregates->travelers ?? 0),
+            'total' => $total,
+            'admins' => $admins,
+            'travelers' => max(0, $total - $admins),
         ];
     }
 
